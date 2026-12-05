@@ -1,0 +1,2785 @@
+{
+ "meta": {
+  "version": 1,
+  "title": "Guitar 15",
+  "startDate": "2026-12-05",
+  "daysPerWeek": 7,
+  "minutesPerDay": 15,
+  "phases": {
+   "1": "Foundations",
+   "2": "Open chords and first songs",
+   "3": "Beyond open chords",
+   "4": "Intermediate",
+   "5": "Toward advanced"
+  },
+  "note": "Song tiers are approximate. Chord charts vary between versions: check a licensed chart or lesson video before you learn a song."
+ },
+ "chords": {
+  "Em": {
+   "f": [
+    0,
+    2,
+    2,
+    0,
+    0,
+    0
+   ],
+   "n": [
+    0,
+    2,
+    3,
+    0,
+    0,
+    0
+   ],
+   "g": "Open"
+  },
+  "Am": {
+   "f": [
+    -1,
+    0,
+    2,
+    2,
+    1,
+    0
+   ],
+   "n": [
+    0,
+    0,
+    2,
+    3,
+    1,
+    0
+   ],
+   "g": "Open"
+  },
+  "E": {
+   "f": [
+    0,
+    2,
+    2,
+    1,
+    0,
+    0
+   ],
+   "n": [
+    0,
+    2,
+    3,
+    1,
+    0,
+    0
+   ],
+   "g": "Open"
+  },
+  "A": {
+   "f": [
+    -1,
+    0,
+    2,
+    2,
+    2,
+    0
+   ],
+   "n": [
+    0,
+    0,
+    1,
+    2,
+    3,
+    0
+   ],
+   "g": "Open"
+  },
+  "D": {
+   "f": [
+    -1,
+    -1,
+    0,
+    2,
+    3,
+    2
+   ],
+   "n": [
+    0,
+    0,
+    0,
+    1,
+    3,
+    2
+   ],
+   "g": "Open"
+  },
+  "C": {
+   "f": [
+    -1,
+    3,
+    2,
+    0,
+    1,
+    0
+   ],
+   "n": [
+    0,
+    3,
+    2,
+    0,
+    1,
+    0
+   ],
+   "g": "Open"
+  },
+  "G": {
+   "f": [
+    3,
+    2,
+    0,
+    0,
+    0,
+    3
+   ],
+   "n": [
+    2,
+    1,
+    0,
+    0,
+    0,
+    3
+   ],
+   "g": "Open"
+  },
+  "Dm": {
+   "f": [
+    -1,
+    -1,
+    0,
+    2,
+    3,
+    1
+   ],
+   "n": [
+    0,
+    0,
+    0,
+    2,
+    3,
+    1
+   ],
+   "g": "Open"
+  },
+  "E7": {
+   "f": [
+    0,
+    2,
+    0,
+    1,
+    0,
+    0
+   ],
+   "n": [
+    0,
+    2,
+    0,
+    1,
+    0,
+    0
+   ],
+   "g": "7th"
+  },
+  "A7": {
+   "f": [
+    -1,
+    0,
+    2,
+    0,
+    2,
+    0
+   ],
+   "n": [
+    0,
+    0,
+    2,
+    0,
+    3,
+    0
+   ],
+   "g": "7th"
+  },
+  "D7": {
+   "f": [
+    -1,
+    -1,
+    0,
+    2,
+    1,
+    2
+   ],
+   "n": [
+    0,
+    0,
+    0,
+    2,
+    1,
+    3
+   ],
+   "g": "7th"
+  },
+  "G7": {
+   "f": [
+    3,
+    2,
+    0,
+    0,
+    0,
+    1
+   ],
+   "n": [
+    3,
+    2,
+    0,
+    0,
+    0,
+    1
+   ],
+   "g": "7th"
+  },
+  "B7": {
+   "f": [
+    -1,
+    2,
+    1,
+    2,
+    0,
+    2
+   ],
+   "n": [
+    0,
+    2,
+    1,
+    3,
+    0,
+    4
+   ],
+   "g": "7th"
+  },
+  "Am7": {
+   "f": [
+    -1,
+    0,
+    2,
+    0,
+    1,
+    0
+   ],
+   "n": [
+    0,
+    0,
+    2,
+    0,
+    1,
+    0
+   ],
+   "g": "7th"
+  },
+  "Em7": {
+   "f": [
+    0,
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   "n": [
+    0,
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": "7th"
+  },
+  "Dm7": {
+   "f": [
+    -1,
+    -1,
+    0,
+    2,
+    1,
+    1
+   ],
+   "n": [
+    0,
+    0,
+    0,
+    2,
+    1,
+    1
+   ],
+   "g": "7th",
+   "barre": {
+    "fret": 1,
+    "from": 4,
+    "to": 5
+   }
+  },
+  "Cmaj7": {
+   "f": [
+    -1,
+    3,
+    2,
+    0,
+    0,
+    0
+   ],
+   "n": [
+    0,
+    3,
+    2,
+    0,
+    0,
+    0
+   ],
+   "g": "7th"
+  },
+  "Fmaj7": {
+   "f": [
+    -1,
+    -1,
+    3,
+    2,
+    1,
+    0
+   ],
+   "n": [
+    0,
+    0,
+    3,
+    2,
+    1,
+    0
+   ],
+   "g": "7th"
+  },
+  "Asus2": {
+   "f": [
+    -1,
+    0,
+    2,
+    2,
+    0,
+    0
+   ],
+   "n": [
+    0,
+    0,
+    1,
+    2,
+    0,
+    0
+   ],
+   "g": "Sus / add"
+  },
+  "Asus4": {
+   "f": [
+    -1,
+    0,
+    2,
+    2,
+    3,
+    0
+   ],
+   "n": [
+    0,
+    0,
+    1,
+    2,
+    3,
+    0
+   ],
+   "g": "Sus / add"
+  },
+  "Dsus2": {
+   "f": [
+    -1,
+    -1,
+    0,
+    2,
+    3,
+    0
+   ],
+   "n": [
+    0,
+    0,
+    0,
+    1,
+    2,
+    0
+   ],
+   "g": "Sus / add"
+  },
+  "Dsus4": {
+   "f": [
+    -1,
+    -1,
+    0,
+    2,
+    3,
+    3
+   ],
+   "n": [
+    0,
+    0,
+    0,
+    1,
+    2,
+    3
+   ],
+   "g": "Sus / add"
+  },
+  "Cadd9": {
+   "f": [
+    -1,
+    3,
+    2,
+    0,
+    3,
+    0
+   ],
+   "n": [
+    0,
+    2,
+    1,
+    0,
+    3,
+    0
+   ],
+   "g": "Sus / add"
+  },
+  "F (mini)": {
+   "f": [
+    -1,
+    -1,
+    3,
+    2,
+    1,
+    1
+   ],
+   "n": [
+    0,
+    0,
+    3,
+    2,
+    1,
+    1
+   ],
+   "g": "Barre",
+   "barre": {
+    "fret": 1,
+    "from": 4,
+    "to": 5
+   }
+  },
+  "F": {
+   "f": [
+    1,
+    3,
+    3,
+    2,
+    1,
+    1
+   ],
+   "n": [
+    1,
+    3,
+    4,
+    2,
+    1,
+    1
+   ],
+   "g": "Barre",
+   "barre": {
+    "fret": 1,
+    "from": 0,
+    "to": 5
+   }
+  },
+  "Bm": {
+   "f": [
+    -1,
+    2,
+    4,
+    4,
+    3,
+    2
+   ],
+   "n": [
+    0,
+    1,
+    3,
+    4,
+    2,
+    1
+   ],
+   "g": "Barre",
+   "barre": {
+    "fret": 2,
+    "from": 1,
+    "to": 5
+   }
+  },
+  "F#m": {
+   "f": [
+    2,
+    4,
+    4,
+    2,
+    2,
+    2
+   ],
+   "n": [
+    1,
+    3,
+    4,
+    1,
+    1,
+    1
+   ],
+   "g": "Barre",
+   "barre": {
+    "fret": 2,
+    "from": 0,
+    "to": 5
+   }
+  }
+ },
+ "strum": {
+  "S1": {
+   "name": "Four downs",
+   "slots": [
+    "D",
+    "-",
+    "D",
+    "-",
+    "D",
+    "-",
+    "D",
+    "-"
+   ],
+   "counts": [
+    "1",
+    "&",
+    "2",
+    "&",
+    "3",
+    "&",
+    "4",
+    "&"
+   ],
+   "note": "One strum per beat. Count out loud."
+  },
+  "S2": {
+   "name": "Eighth-note downs",
+   "slots": [
+    "D",
+    "D",
+    "D",
+    "D",
+    "D",
+    "D",
+    "D",
+    "D"
+   ],
+   "counts": [
+    "1",
+    "&",
+    "2",
+    "&",
+    "3",
+    "&",
+    "4",
+    "&"
+   ],
+   "note": "Down on every count, including the &."
+  },
+  "S3": {
+   "name": "Folk classic",
+   "slots": [
+    "D",
+    "-",
+    "D",
+    "U",
+    "-",
+    "U",
+    "D",
+    "U"
+   ],
+   "counts": [
+    "1",
+    "&",
+    "2",
+    "&",
+    "3",
+    "&",
+    "4",
+    "&"
+   ],
+   "note": "Your arm keeps moving down-up all the time; you just skip some strums. Rhythm: D, D U, U D U."
+  },
+  "S4": {
+   "name": "Steady down-up",
+   "slots": [
+    "D",
+    "U",
+    "D",
+    "U",
+    "D",
+    "U",
+    "D",
+    "U"
+   ],
+   "counts": [
+    "1",
+    "&",
+    "2",
+    "&",
+    "3",
+    "&",
+    "4",
+    "&"
+   ],
+   "note": "Eighth notes, alternating. The foundation of all strumming."
+  },
+  "S7": {
+   "name": "Backbeat chuck",
+   "slots": [
+    "D",
+    "U",
+    "X",
+    "U",
+    "D",
+    "U",
+    "X",
+    "U"
+   ],
+   "counts": [
+    "1",
+    "&",
+    "2",
+    "&",
+    "3",
+    "&",
+    "4",
+    "&"
+   ],
+   "note": "X = a muted strum (chuck): relax the fretting hand slightly so the strings click without ringing."
+  },
+  "S6": {
+   "name": "Waltz (3/4)",
+   "slots": [
+    "D",
+    "-",
+    "D",
+    "-",
+    "D",
+    "-"
+   ],
+   "counts": [
+    "1",
+    "&",
+    "2",
+    "&",
+    "3",
+    "&"
+   ],
+   "note": "Three beats per bar. Make beat 1 slightly louder."
+  },
+  "S8": {
+   "name": "6/8 ballad (starter)",
+   "slots": [
+    "D",
+    "-",
+    "-",
+    "D",
+    "-",
+    "U"
+   ],
+   "counts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "note": "Six counts per bar, felt in two groups of three. A starter shape: check a lesson video for the exact feel of your song."
+  }
+ },
+ "pick": {
+  "P1": {
+   "name": "Bass-3-2-1",
+   "slots": [
+    "B",
+    "3",
+    "2",
+    "1"
+   ],
+   "counts": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "note": "B = the chord's bass (root) string. Then strings 3, 2, 1, one note per beat."
+  },
+  "P2": {
+   "name": "Eight-note arpeggio",
+   "slots": [
+    "B",
+    "3",
+    "2",
+    "1",
+    "3",
+    "2",
+    "1",
+    "2"
+   ],
+   "counts": [
+    "1",
+    "&",
+    "2",
+    "&",
+    "3",
+    "&",
+    "4",
+    "&"
+   ],
+   "note": "Thumb takes the bass; index 3rd string, middle 2nd, ring 1st."
+  },
+  "P3": {
+   "name": "Alternating bass",
+   "slots": [
+    "B",
+    "3",
+    "A",
+    "2",
+    "B",
+    "3",
+    "A",
+    "2"
+   ],
+   "counts": [
+    "1",
+    "&",
+    "2",
+    "&",
+    "3",
+    "&",
+    "4",
+    "&"
+   ],
+   "note": "A = the alternate bass: the next string toward the floor from B (for C: B = 5th string, A = 4th)."
+  },
+  "P4": {
+   "name": "Travis-style",
+   "slots": [
+    "B",
+    "1",
+    "A",
+    "2",
+    "B",
+    "1",
+    "A",
+    "3"
+   ],
+   "counts": [
+    "1",
+    "&",
+    "2",
+    "&",
+    "3",
+    "&",
+    "4",
+    "&"
+   ],
+   "note": "Thumb keeps steady alternating bass on every beat; fingers fill the & counts. A starter shape: learn the real feel from a lesson video."
+  }
+ },
+ "warm": {
+  "A": [
+   "Shake out both hands and wrists for 20 seconds.",
+   "Spread your fingers wide and close them, 10 times per hand.",
+   "Slow wrist circles, then a gentle thumb stretch. Never stretch to pain."
+  ],
+  "B": [
+   "Spider: place fingers 1-2-3-4 on frets 1-2-3-4 of the low E string, one finger per fret.",
+   "Pick each note slowly, then do the same on the A, D, G, B and high e strings, and back.",
+   "Keep fingers close to the fretboard and use the metronome at the warm-up tempo."
+  ],
+  "C": [
+   "Alternate-pick (down-up) each open string, 4 notes per string, slowly.",
+   "Then fret the 2nd fret with your 2nd finger on each string and pick it cleanly.",
+   "Aim for a clear tone, not speed."
+  ],
+  "D": [
+   "Silently form each chord shape from this week and release it. No strumming.",
+   "Check that each fingertip lands just behind the fret wire.",
+   "Three rounds."
+  ],
+  "E": [
+   "Rest your picking hand lightly across the strings so they are muted.",
+   "Strum steady eighth notes (down-up) with the metronome for 90 seconds.",
+   "Keep your wrist loose and your arm moving."
+  ],
+  "F": [
+   "Chromatic crawl: one finger per fret, 1-2-3-4, up and down each string.",
+   "Add a slur (hammer-on or pull-off) on the 3rd string.",
+   "Slow and even beats fast and sloppy."
+  ],
+  "G": [
+   "Barre hold at fret 1: index finger flat across all strings, hold 10 seconds, rest 10 seconds. Four rounds.",
+   "Repeat at fret 3. Thumb stays behind the neck, shoulders relaxed.",
+   "Stop if you feel sharp pain."
+  ]
+ },
+ "songs": [
+  {
+   "t": "Tum Hi Ho",
+   "film": "Aashiqui 2",
+   "lang": "Hindi",
+   "lvl": 1
+  },
+  {
+   "t": "Tujhe Kitna Chahne Lage",
+   "film": "Kabir Singh",
+   "lang": "Hindi",
+   "lvl": 1
+  },
+  {
+   "t": "Kal Ho Naa Ho",
+   "film": "Kal Ho Naa Ho",
+   "lang": "Hindi",
+   "lvl": 1
+  },
+  {
+   "t": "Phir Le Aya Dil",
+   "film": "Barfi!",
+   "lang": "Hindi",
+   "lvl": 1
+  },
+  {
+   "t": "Pehla Nasha",
+   "film": "Jo Jeeta Wohi Sikandar",
+   "lang": "Hindi",
+   "lvl": 1
+  },
+  {
+   "t": "Ae Dil Hai Mushkil",
+   "film": "Ae Dil Hai Mushkil",
+   "lang": "Hindi",
+   "lvl": 1
+  },
+  {
+   "t": "Butta Bomma",
+   "film": "Ala Vaikunthapurramuloo",
+   "lang": "Telugu",
+   "lvl": 1
+  },
+  {
+   "t": "Inkem Inkem Inkem Kaavaale",
+   "film": "Geetha Govindam",
+   "lang": "Telugu",
+   "lvl": 1
+  },
+  {
+   "t": "Choosi Chudangane",
+   "film": "Chalo",
+   "lang": "Telugu",
+   "lvl": 1
+  },
+  {
+   "t": "Nee Kannu Neeli Samudram",
+   "film": "Uppena",
+   "lang": "Telugu",
+   "lvl": 1
+  },
+  {
+   "t": "Oh Sita Hey Rama",
+   "film": "Sita Ramam",
+   "lang": "Telugu",
+   "lvl": 1
+  },
+  {
+   "t": "Channa Mereya",
+   "film": "Ae Dil Hai Mushkil",
+   "lang": "Hindi",
+   "lvl": 2
+  },
+  {
+   "t": "Agar Tum Saath Ho",
+   "film": "Tamasha",
+   "lang": "Hindi",
+   "lvl": 2
+  },
+  {
+   "t": "Kabira",
+   "film": "Yeh Jawaani Hai Deewani",
+   "lang": "Hindi",
+   "lvl": 2
+  },
+  {
+   "t": "Raabta",
+   "film": "Agent Vinod",
+   "lang": "Hindi",
+   "lvl": 2
+  },
+  {
+   "t": "Humdard",
+   "film": "Ek Villain",
+   "lang": "Hindi",
+   "lvl": 2
+  },
+  {
+   "t": "Pee Loon",
+   "film": "Once Upon a Time in Mumbaai",
+   "lang": "Hindi",
+   "lvl": 2
+  },
+  {
+   "t": "Tera Ban Jaunga",
+   "film": "Kabir Singh",
+   "lang": "Hindi",
+   "lvl": 2
+  },
+  {
+   "t": "Zindagi Kuch Toh Bata",
+   "film": "Bajrangi Bhaijaan",
+   "lang": "Hindi",
+   "lvl": 2
+  },
+  {
+   "t": "Priyathama Priyathama",
+   "film": "Majili",
+   "lang": "Telugu",
+   "lvl": 2
+  },
+  {
+   "t": "Vachinde",
+   "film": "Fidaa",
+   "lang": "Telugu",
+   "lvl": 2
+  },
+  {
+   "t": "Neeli Neeli Aakasam",
+   "film": "30 Rojullo Preminchadam Ela",
+   "lang": "Telugu",
+   "lvl": 2
+  },
+  {
+   "t": "Hoyna Hoyna",
+   "film": "Gang Leader",
+   "lang": "Telugu",
+   "lvl": 2
+  },
+  {
+   "t": "Lag Ja Gale",
+   "film": "Woh Kaun Thi",
+   "lang": "Hindi",
+   "lvl": 3
+  },
+  {
+   "t": "Chura Liya Hai Tumne",
+   "film": "Yaadon Ki Baaraat",
+   "lang": "Hindi",
+   "lvl": 3
+  },
+  {
+   "t": "Kabhi Kabhi Mere Dil Mein",
+   "film": "Kabhi Kabhie",
+   "lang": "Hindi",
+   "lvl": 3
+  },
+  {
+   "t": "Tum Se Hi",
+   "film": "Jab We Met",
+   "lang": "Hindi",
+   "lvl": 3
+  },
+  {
+   "t": "Samajavaragamana",
+   "film": "Ala Vaikunthapurramuloo",
+   "lang": "Telugu",
+   "lvl": 3
+  }
+ ],
+ "weeks": [
+  {
+   "p": 1,
+   "t": "Hold, tune, press",
+   "g": "Hold the guitar and pick comfortably, tune it, play your first chord.",
+   "new": [
+    "Em"
+   ],
+   "rev": [],
+   "s": [
+    "S1"
+   ],
+   "k": [],
+   "tech": "Sit tall with the guitar resting on your leg. Hold the pick between thumb and index finger with only the tip showing. Fret with the fingertip just behind the fret wire. Tune the strings E A D G B e (mnemonic: Eddie Ate Dynamite, Good Bye Eddie).",
+   "bpm": [
+    50,
+    60
+   ],
+   "prog": [
+    "Em"
+   ],
+   "songs": null,
+   "can": [
+    "Tune all six strings (reference tones or a tuner)",
+    "Fret a clean note with each finger on the first string",
+    "Play Em with four clean down strums at 50 BPM"
+   ]
+  },
+  {
+   "p": 1,
+   "t": "Two chords: Em and Am",
+   "g": "Add Am and switch between Em and Am.",
+   "new": [
+    "Am"
+   ],
+   "rev": [
+    "Em"
+   ],
+   "s": [
+    "S1",
+    "S2"
+   ],
+   "k": [],
+   "tech": "Arch your fingers like a tiny bridge so you do not mute neighbouring strings. Thumb sits behind the neck, shoulders relaxed.",
+   "bpm": [
+    50,
+    65
+   ],
+   "prog": [
+    "Em",
+    "Am"
+   ],
+   "songs": null,
+   "can": [
+    "Switch Em to Am and back 15 times in a minute",
+    "Strum Em and Am, 4 beats each, without stopping at 55 BPM",
+    "Name every string without looking"
+   ]
+  },
+  {
+   "p": 1,
+   "t": "E and A",
+   "g": "Four chords: Em, Am, E, A.",
+   "new": [
+    "E",
+    "A"
+   ],
+   "rev": [
+    "Em",
+    "Am"
+   ],
+   "s": [
+    "S2"
+   ],
+   "k": [],
+   "tech": "Place all fingers of a shape at the same moment, not one by one. Imagine the whole shape landing as one block.",
+   "bpm": [
+    55,
+    70
+   ],
+   "prog": [
+    "Em",
+    "Am",
+    "E",
+    "A"
+   ],
+   "songs": null,
+   "can": [
+    "Play Em, Am, E, A in a loop at 60 BPM",
+    "Switch any two of the four chords within two seconds",
+    "Strum with eighth-note downs, steady"
+   ]
+  },
+  {
+   "p": 1,
+   "t": "D and your first loop",
+   "g": "Add D and play a 4-chord loop without stopping.",
+   "new": [
+    "D"
+   ],
+   "rev": [
+    "Em",
+    "Am",
+    "E",
+    "A"
+   ],
+   "s": [
+    "S2",
+    "S3"
+   ],
+   "k": [],
+   "tech": "Plan the next chord during the last beat. Lift fingers as little as possible. Keep your strumming hand going even if the chord is not ready: rhythm first.",
+   "bpm": [
+    55,
+    70
+   ],
+   "prog": [
+    "Em",
+    "Am",
+    "D",
+    "E"
+   ],
+   "songs": null,
+   "can": [
+    "Play Em, Am, D, E for 2 minutes without stopping at 60 BPM",
+    "Say the chord name one beat before you change",
+    "Hold your strumming rhythm through a messy change"
+   ]
+  },
+  {
+   "p": 2,
+   "t": "C and G",
+   "g": "Add C and G, the two chords with wide finger spans.",
+   "new": [
+    "C",
+    "G"
+   ],
+   "rev": [
+    "Em",
+    "Am",
+    "D"
+   ],
+   "s": [
+    "S2",
+    "S3"
+   ],
+   "k": [],
+   "tech": "C and G need a wide hand: keep the wrist relaxed, elbow slightly out, and curve the fingertips. Slide fingers as a group when changing between related shapes.",
+   "bpm": [
+    60,
+    75
+   ],
+   "prog": [
+    "C",
+    "G",
+    "Am",
+    "Em"
+   ],
+   "songs": null,
+   "can": [
+    "Play C, G, Am, Em in a loop at 65 BPM",
+    "Fret C and G with every string ringing",
+    "Switch C to G in under two seconds"
+   ]
+  },
+  {
+   "p": 2,
+   "t": "Change speed",
+   "g": "Faster, cleaner chord changes across all your open chords.",
+   "new": [],
+   "rev": [
+    "Em",
+    "Am",
+    "E",
+    "A",
+    "D",
+    "C",
+    "G"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [],
+   "tech": "Change-drill pairs, one minute each: count the clean changes and write the best number in your notes. Use anchor fingers (a finger that stays in place or moves a short way).",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "G",
+    "C",
+    "D",
+    "Em"
+   ],
+   "songs": null,
+   "can": [
+    "30 clean changes in a minute for your easiest pair",
+    "20 or more for your hardest pair",
+    "Zero long pauses in a 4-chord loop"
+   ]
+  },
+  {
+   "p": 2,
+   "t": "Your first progressions",
+   "g": "Play the progressions behind thousands of songs.",
+   "new": [],
+   "rev": [
+    "Em",
+    "Am",
+    "D",
+    "C",
+    "G"
+   ],
+   "s": [
+    "S3",
+    "S4"
+   ],
+   "k": [],
+   "tech": "Chord loops: G-D-Em-C and C-G-Am-Em. These four-chord loops appear all over Hindi and Telugu film music. Loop each 8 times without stopping.",
+   "bpm": [
+    65,
+    80
+   ],
+   "prog": [
+    "G",
+    "D",
+    "Em",
+    "C"
+   ],
+   "songs": null,
+   "can": [
+    "Play G-D-Em-C for 2 minutes at 70 BPM",
+    "Play C-G-Am-Em for 2 minutes at 70 BPM",
+    "Land every change on beat 1"
+   ]
+  },
+  {
+   "p": 2,
+   "t": "First song",
+   "g": "Learn your first full Hindi or Telugu song.",
+   "new": [],
+   "rev": [
+    "Em",
+    "Am",
+    "D",
+    "C",
+    "G"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [],
+   "tech": "Break the song into sections. Loop the hardest change 10 times at 70% tempo, then build up. Choose a song whose chords you already know, or an easy-chords lesson of it. Sing or hum the melody while you strum.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "G",
+    "D",
+    "Em",
+    "C"
+   ],
+   "songs": [
+    "1"
+   ],
+   "can": [
+    "Play the song's verse chords all the way through",
+    "Play the chorus at close to the real tempo",
+    "Know the song's structure (intro, verse, chorus)"
+   ]
+  },
+  {
+   "p": 2,
+   "t": "Rhythm and dynamics",
+   "g": "Make your strumming musical: loud, soft, accents.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "Em",
+    "D"
+   ],
+   "s": [
+    "S3",
+    "S4",
+    "S7"
+   ],
+   "k": [],
+   "tech": "Play softer on verses and louder on choruses. Accent beats 2 and 4. Keep your wrist loose and your elbow still.",
+   "bpm": [
+    65,
+    85
+   ],
+   "prog": [
+    "C",
+    "G",
+    "Am",
+    "Em"
+   ],
+   "songs": null,
+   "can": [
+    "Play one progression soft, then loud, then soft",
+    "Accent beats 2 and 4 steadily",
+    "Keep the tempo while changing dynamics"
+   ]
+  },
+  {
+   "p": 2,
+   "t": "Fingerpicking begins",
+   "g": "Pick the strings one at a time with your fingers.",
+   "new": [],
+   "rev": [
+    "Em",
+    "Am",
+    "C",
+    "G"
+   ],
+   "s": [],
+   "k": [
+    "P1",
+    "P2"
+   ],
+   "tech": "Thumb takes the bass strings (6-4), index = 3rd string, middle = 2nd, ring = 1st. Rest the side of your hand lightly on the guitar. Go very slowly first.",
+   "bpm": [
+    50,
+    70
+   ],
+   "prog": [
+    "Em",
+    "Am",
+    "C",
+    "G"
+   ],
+   "songs": null,
+   "can": [
+    "Play Pattern 1 on Am at 55 BPM, cleanly",
+    "Play Pattern 2 on Em at 55 BPM",
+    "Keep the thumb steady"
+   ]
+  },
+  {
+   "p": 2,
+   "t": "Picking with chords",
+   "g": "Keep the pattern going while the chords change.",
+   "new": [],
+   "rev": [
+    "Em",
+    "C",
+    "G",
+    "D"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [
+    "P2",
+    "P3"
+   ],
+   "tech": "Change chord on beat 1 while the thumb finds the new root. Keep the pattern steady during the change, even if one note is wrong.",
+   "bpm": [
+    55,
+    75
+   ],
+   "prog": [
+    "Em",
+    "C",
+    "G",
+    "D"
+   ],
+   "songs": null,
+   "can": [
+    "Play Pattern 2 over Em-C-G-D at 60 BPM",
+    "Switch chords without losing the pattern",
+    "Rest hand stays quiet and relaxed"
+   ]
+  },
+  {
+   "p": 2,
+   "t": "Checkpoint: two songs",
+   "g": "Play one strummed and one picked song, and record both.",
+   "new": [],
+   "rev": [
+    "Em",
+    "Am",
+    "C",
+    "G",
+    "D"
+   ],
+   "s": [
+    "S3",
+    "S4"
+   ],
+   "k": [
+    "P2"
+   ],
+   "tech": "Record both songs (audio is fine). Listen for steady tempo, clean chords, smooth changes. Pick your next target song.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "Em",
+    "C",
+    "G",
+    "D"
+   ],
+   "songs": [
+    "1"
+   ],
+   "can": [
+    "Play a song start to finish without stopping",
+    "Play a picked progression start to finish",
+    "Choose your next song target"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Seventh chords",
+   "g": "Add E7, A7 and D7 for colour and tension.",
+   "new": [
+    "E7",
+    "A7",
+    "D7"
+   ],
+   "rev": [
+    "E",
+    "A",
+    "D"
+   ],
+   "s": [
+    "S3",
+    "S7"
+   ],
+   "k": [],
+   "tech": "7th chords add colour and a bluesy tension. Practise E7 to A7 to D7 and listen to how the sound differs from plain E, A, D.",
+   "bpm": [
+    65,
+    85
+   ],
+   "prog": [
+    "E7",
+    "A7",
+    "D7",
+    "E7"
+   ],
+   "songs": null,
+   "can": [
+    "Play E7, A7, D7, E7 at 70 BPM",
+    "Hear the difference between E and E7",
+    "Change between them within two seconds"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Dm and Fmaj7",
+   "g": "Open chords for songs in minor keys, and a stepping stone to F.",
+   "new": [
+    "Dm",
+    "Fmaj7",
+    "Am7"
+   ],
+   "rev": [
+    "Am",
+    "C",
+    "G"
+   ],
+   "s": [
+    "S3",
+    "S4"
+   ],
+   "k": [],
+   "tech": "Fmaj7 is an easy stepping stone towards F. Practise Am, Fmaj7, C, G as a loop, then add Dm.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "Am",
+    "Fmaj7",
+    "C",
+    "G"
+   ],
+   "songs": null,
+   "can": [
+    "Play Am, Fmaj7, C, G at 65 BPM",
+    "Fret Dm and Fmaj7 cleanly",
+    "Change Fmaj7 to C in a moment"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Barre chord prep",
+   "g": "Build the finger strength and technique for barre chords.",
+   "new": [
+    "F (mini)"
+   ],
+   "rev": [
+    "Fmaj7",
+    "Dm"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [],
+   "tech": "Barre prep: lay the index finger flat across fret 1 using the bony side edge, thumb centred behind the neck. Use arm weight, not thumb squeeze. Hold 10 seconds, relax 10 seconds. Do not push through pain; short and gentle is enough.",
+   "bpm": [
+    60,
+    70
+   ],
+   "prog": [
+    "Am",
+    "F (mini)",
+    "C",
+    "G"
+   ],
+   "songs": null,
+   "can": [
+    "Hold a barre across fret 1 for 10 seconds, 4 times",
+    "Play F (mini) with most strings ringing",
+    "Stop the moment anything hurts"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "F barre in progressions",
+   "g": "Play the full F barre chord inside a real progression.",
+   "new": [
+    "F"
+   ],
+   "rev": [
+    "Dm",
+    "Am",
+    "C",
+    "G",
+    "Fmaj7"
+   ],
+   "s": [
+    "S3",
+    "S4"
+   ],
+   "k": [],
+   "tech": "C, G, Am, F is the progression behind countless songs. Buzzing is normal at first: move the barre finger close to the fret, roll slightly onto the bony side, and press with your arm weight.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ],
+   "songs": [
+    "2"
+   ],
+   "can": [
+    "Play C, G, Am, F at 65 BPM without stopping",
+    "F chord rings clearly on at least 4 of 6 strings",
+    "Land the change from C to F on beat 1"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Bm and B7",
+   "g": "More barre practice: Bm, plus B7 for songs in E.",
+   "new": [
+    "Bm",
+    "B7"
+   ],
+   "rev": [
+    "D",
+    "A",
+    "G",
+    "Em",
+    "F"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [],
+   "tech": "Bm uses the same barre idea at fret 2. B7 appears in songs in E (E, A, B7). Keep the barre finger straight and close to the fret.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "D",
+    "A",
+    "Bm",
+    "G"
+   ],
+   "songs": null,
+   "can": [
+    "Play D, A, Bm, G at 70 BPM",
+    "Fret Bm with 5 strings ringing",
+    "Switch from A to Bm cleanly"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Capo and keys",
+   "g": "Use a capo to match a singer's key.",
+   "new": [],
+   "rev": [
+    "G",
+    "D",
+    "Em",
+    "C",
+    "Am",
+    "F"
+   ],
+   "s": [
+    "S3",
+    "S4"
+   ],
+   "k": [],
+   "tech": "A capo clamps just behind a fret; every fret raises the pitch by one semitone while the chord shapes stay the same. Try capo on 1 to 5 until a song fits your voice or the recording.",
+   "bpm": [
+    65,
+    80
+   ],
+   "prog": [
+    "G",
+    "D",
+    "Em",
+    "C"
+   ],
+   "songs": [
+    "1",
+    "2"
+   ],
+   "can": [
+    "Place the capo cleanly with no buzzing",
+    "Play the same progression at two capo positions",
+    "Find a capo fret that suits your voice"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Backbeat strumming and muting",
+   "g": "Make your strumming sound professional.",
+   "new": [],
+   "rev": [
+    "Am",
+    "F",
+    "C",
+    "G"
+   ],
+   "s": [
+    "S7",
+    "S3"
+   ],
+   "k": [],
+   "tech": "Chuck: relax the fretting hand slightly on beats 2 and 4 so the strings click. Palm-mute with the side of the picking hand near the bridge for tight verses.",
+   "bpm": [
+    70,
+    90
+   ],
+   "prog": [
+    "Am",
+    "F",
+    "C",
+    "G"
+   ],
+   "songs": null,
+   "can": [
+    "Play pattern S7 for 2 minutes at 75 BPM",
+    "Palm-mute a verse and open up for the chorus",
+    "Stay steady during dynamics changes"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Alternate picking and a melody",
+   "g": "Pick single notes with a down-up motion and play a melody line.",
+   "new": [],
+   "rev": [
+    "Am",
+    "C",
+    "G"
+   ],
+   "s": [],
+   "k": [],
+   "tech": "Alternate picking (down-up-down-up) on one string at 60 BPM. Then play an easy melody line from the intro of a song you like, from a licensed tab or lesson video.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": null,
+   "songs": [
+    "1"
+   ],
+   "can": [
+    "Alternate-pick 4 notes per beat at 60 BPM cleanly",
+    "Play a short melody phrase from a song",
+    "Keep the pick relaxed, not clenched"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Fingerstyle variations",
+   "g": "Add alternating bass and variations to your picking.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "Em"
+   ],
+   "s": [],
+   "k": [
+    "P2",
+    "P3",
+    "P4"
+   ],
+   "tech": "Alternating bass: the thumb alternates between the root and the next lower string on every beat. Keep the thumb steady while the fingers add notes.",
+   "bpm": [
+    55,
+    75
+   ],
+   "prog": [
+    "C",
+    "G",
+    "Am",
+    "Em"
+   ],
+   "songs": null,
+   "can": [
+    "Play Pattern 3 over C and G at 60 BPM",
+    "Keep the thumb steady during chord changes",
+    "Try Pattern 4 slowly on one chord"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Pentatonic: first scale",
+   "g": "Learn the A minor pentatonic scale and improvise with it.",
+   "new": [],
+   "rev": [
+    "Am",
+    "G",
+    "F",
+    "E"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [],
+   "tech": "A minor pentatonic, box 1 at the 5th fret. Frets by string: low E 5 and 8; A 5 and 7; D 5 and 7; G 5 and 7; B 5 and 8; high e 5 and 8. Play it up and down slowly, then improvise short phrases over an Am-G-F-E backing.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "Am",
+    "G",
+    "F",
+    "E"
+   ],
+   "songs": null,
+   "can": [
+    "Play the box up and down at 60 BPM cleanly",
+    "Improvise 4 bars with only these notes",
+    "End phrases on an A (the root)"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Hammer-ons, pull-offs, slides",
+   "g": "Make notes connect smoothly.",
+   "new": [],
+   "rev": [
+    "Am",
+    "Em"
+   ],
+   "s": [],
+   "k": [],
+   "tech": "Hammer-on: pick the note, then bring another finger down hard without picking. Pull-off: pluck the string with the fretting finger as you lift off. Slide: keep pressure while moving. Practise them in the pentatonic box.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": null,
+   "songs": null,
+   "can": [
+    "Hammer-on sounds as loud as the picked note",
+    "Pull-off is clean",
+    "Slide lands on the right fret"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Song project 1",
+   "g": "Work up a Hindi song with the C, G, Am, F family.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "F",
+    "Dm"
+   ],
+   "s": [
+    "S3",
+    "S4"
+   ],
+   "k": [],
+   "tech": "Work like a pro: learn the song in sections, loop the hardest change, then record the whole thing and fix the weakest part.",
+   "bpm": [
+    65,
+    85
+   ],
+   "prog": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ],
+   "songs": [
+    "2"
+   ],
+   "can": [
+    "Play every section of the song",
+    "Play it all the way through with the tempo steady",
+    "Record it and note one fix"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Song project 2: Telugu focus",
+   "g": "Learn a Telugu song, with a strumming or picking approach that suits it.",
+   "new": [],
+   "rev": [
+    "Em",
+    "Am",
+    "C",
+    "G",
+    "D"
+   ],
+   "s": [
+    "S3",
+    "S4"
+   ],
+   "k": [
+    "P2"
+   ],
+   "tech": "Choose a Telugu song. Decide whether strumming or picking suits it best. Check the chord chart in a licensed source or an easy-chords lesson, and use a capo if it matches your voice.",
+   "bpm": [
+    60,
+    85
+   ],
+   "prog": [
+    "C",
+    "G",
+    "Am",
+    "Em"
+   ],
+   "songs": [
+    "tel"
+   ],
+   "can": [
+    "Play every section of the song",
+    "Choose and use one rhythm approach consistently",
+    "Sing or hum along while you play"
+   ]
+  },
+  {
+   "p": 3,
+   "t": "Checkpoint: three-song set",
+   "g": "Play a three-song set and record it.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "F",
+    "Em",
+    "D"
+   ],
+   "s": [
+    "S3",
+    "S4",
+    "S7"
+   ],
+   "k": [
+    "P2"
+   ],
+   "tech": "Record a three-song set. Listen back for tempo drift and buzzing. Write down three fixes.",
+   "bpm": [
+    65,
+    85
+   ],
+   "prog": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ],
+   "songs": [
+    "1",
+    "2"
+   ],
+   "can": [
+    "Play three songs back to back",
+    "Count in each song before starting",
+    "Write three specific fixes"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "E-shape barre up the neck",
+   "g": "Move the F shape to play any major chord.",
+   "new": [
+    "F"
+   ],
+   "rev": [
+    "Bm"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [],
+   "tech": "Move the F shape up the neck: its root is on the low E string. Fret 1 = F, 3 = G, 5 = A, 7 = B, 8 = C, 10 = D, 12 = E. Keep the barre pressure consistent as you slide.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": null,
+   "songs": null,
+   "can": [
+    "Play F, G, A with the E-shape barre",
+    "Name each barre chord as you play it",
+    "Slide between them cleanly"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "A-shape barre",
+   "g": "The other movable barre shape, rooted on the 5th string.",
+   "new": [
+    "Bm"
+   ],
+   "rev": [
+    "F"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [],
+   "tech": "A-shape barre: the root is on the 5th string. Fret 2 = B, 3 = C, 5 = D, 7 = E, 8 = F. Bm uses this shape (minor version).",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "Bm",
+    "G",
+    "D",
+    "A"
+   ],
+   "songs": null,
+   "can": [
+    "Play B, C, D with the A-shape barre",
+    "Play Bm, G, D, A smoothly",
+    "Keep strings ringing under the barre"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "Learn the neck",
+   "g": "Know the note names on the low strings.",
+   "new": [],
+   "rev": [
+    "F",
+    "Bm"
+   ],
+   "s": [],
+   "k": [],
+   "tech": "Low E string: 1 = F, 3 = G, 5 = A, 7 = B, 8 = C, 10 = D, 12 = E. A string: 2 = B, 3 = C, 5 = D, 7 = E, 8 = F, 10 = G, 12 = A. Say the note name as you play each one.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": null,
+   "songs": null,
+   "can": [
+    "Name all natural notes on the low E string",
+    "Name all natural notes on the A string",
+    "Find any named note in under 3 seconds"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "Major scale and its chords",
+   "g": "Understand where chords come from.",
+   "new": [],
+   "rev": [
+    "C",
+    "F",
+    "G",
+    "Am",
+    "Dm",
+    "Em"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [],
+   "tech": "A major scale has 7 notes, and chords built on each follow a pattern: major, minor, minor, major, major, minor, diminished. In C: C, Dm, Em, F, G, Am, Bdim. This is why songs use the chords they do.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "C",
+    "F",
+    "G",
+    "Am"
+   ],
+   "songs": null,
+   "can": [
+    "Name the chords of the C major scale from memory",
+    "Play C, F, G, Am and hear how they relate",
+    "Find the same chord family in G"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "Minor keys",
+   "g": "Learn the feel and common progressions of minor keys.",
+   "new": [],
+   "rev": [
+    "Am",
+    "G",
+    "F",
+    "E",
+    "Dm"
+   ],
+   "s": [
+    "S3",
+    "S7"
+   ],
+   "k": [],
+   "tech": "Am is the relative minor of C. Try Am-G-F-E (a classic descending progression) and Am-F-C-G. Notice the mood each creates.",
+   "bpm": [
+    60,
+    85
+   ],
+   "prog": [
+    "Am",
+    "G",
+    "F",
+    "E"
+   ],
+   "songs": [
+    "2"
+   ],
+   "can": [
+    "Play Am-G-F-E at 70 BPM",
+    "Play Am-F-C-G at 70 BPM",
+    "Hear the difference between major and minor moods"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "Sus and add9 for colour",
+   "g": "Add colour chords to ballads.",
+   "new": [
+    "Asus2",
+    "Dsus2",
+    "Dsus4",
+    "Asus4",
+    "Cadd9"
+   ],
+   "rev": [
+    "A",
+    "D",
+    "C",
+    "G"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [
+    "P2"
+   ],
+   "tech": "Replace plain chords with sus and add9 versions to give songs a modern, open sound. Practise Cadd9, G, Em7, Dsus4.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "Cadd9",
+    "G",
+    "Em7",
+    "Dsus4"
+   ],
+   "songs": null,
+   "can": [
+    "Play Cadd9, G, Em7, Dsus4 at 65 BPM",
+    "Hear the colour difference from plain chords",
+    "Change between sus chords without pausing"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "Maj7 and m7 chords",
+   "g": "Add jazz colour to your vocabulary.",
+   "new": [
+    "Cmaj7",
+    "Em7",
+    "Dm7"
+   ],
+   "rev": [
+    "Am7",
+    "Fmaj7",
+    "G7"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [
+    "P2"
+   ],
+   "tech": "Maj7 chords sound dreamy; m7 sound smooth and mellow. Try Cmaj7, Am7, Dm7, G7 as a loop.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "Cmaj7",
+    "Am7",
+    "Dm7",
+    "G7"
+   ],
+   "songs": null,
+   "can": [
+    "Play Cmaj7, Am7, Dm7, G7 at 65 BPM",
+    "Name the sound of maj7 versus plain major",
+    "Change chords smoothly in under two seconds"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "6/8 and 3/4 feels",
+   "g": "Play ballads in waltz and 6/8 rhythm.",
+   "new": [],
+   "rev": [
+    "G",
+    "Em",
+    "C",
+    "D"
+   ],
+   "s": [
+    "S6",
+    "S8"
+   ],
+   "k": [],
+   "tech": "Waltz (3/4): count 1-2-3. 6/8: count 1-2-3-4-5-6 with weight on 1 and 4. Many ballads use these feels. Tap your foot on 1 and 4 for 6/8.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": [
+    "G",
+    "Em",
+    "C",
+    "D"
+   ],
+   "songs": null,
+   "can": [
+    "Play S6 over G-Em-C-D at 70 BPM",
+    "Play S8 over the same chords",
+    "Feel the difference between 3/4 and 4/4"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "Fingerstyle melody and bass",
+   "g": "Play a melody with the bass underneath.",
+   "new": [],
+   "rev": [
+    "Am",
+    "C",
+    "G",
+    "Em"
+   ],
+   "s": [],
+   "k": [
+    "P3",
+    "P4"
+   ],
+   "tech": "Thumb plays the bass, fingers play melody on strings 1-2. Start with a simple melody, slowly, from a licensed arrangement or lesson video.",
+   "bpm": [
+    55,
+    75
+   ],
+   "prog": [
+    "Am",
+    "C",
+    "G",
+    "Em"
+   ],
+   "songs": [
+    "1",
+    "2"
+   ],
+   "can": [
+    "Play bass and melody together for 2 bars",
+    "Keep the thumb steady",
+    "Keep the melody clear and louder than the accompaniment"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "Pentatonic positions and bends",
+   "g": "Connect scale shapes and add expression.",
+   "new": [],
+   "rev": [
+    "Am",
+    "G",
+    "F",
+    "E"
+   ],
+   "s": [],
+   "k": [],
+   "tech": "Learn A minor pentatonic box 2 (it starts on the 8th fret of the low E string) and link it with box 1. Practise a gentle half-step bend on the 2nd string by pushing the string with the support of fingers behind it.",
+   "bpm": [
+    60,
+    85
+   ],
+   "prog": [
+    "Am",
+    "G",
+    "F",
+    "E"
+   ],
+   "songs": null,
+   "can": [
+    "Play boxes 1 and 2 smoothly",
+    "Play a half-step bend in tune",
+    "Improvise 8 bars connecting both boxes"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "Speed ladder",
+   "g": "Raise your tempo safely with the metronome.",
+   "new": [],
+   "rev": [
+    "G",
+    "D",
+    "Em",
+    "C"
+   ],
+   "s": [
+    "S4"
+   ],
+   "k": [],
+   "tech": "Metronome ladder: when a passage is clean three times in a row, raise the tempo by 4 BPM. If it fails twice, drop by 4. Clean beats fast.",
+   "bpm": [
+    70,
+    100
+   ],
+   "prog": [
+    "G",
+    "D",
+    "Em",
+    "C"
+   ],
+   "songs": null,
+   "can": [
+    "Raise a drill by 12 BPM cleanly",
+    "Know your own comfortable top tempo",
+    "Stay relaxed at higher speeds"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "Arranging: intro, interlude, outro",
+   "g": "Create your own arrangement of a song you know.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ],
+   "s": [
+    "S3",
+    "S7"
+   ],
+   "k": [
+    "P2"
+   ],
+   "tech": "Write a 4-bar intro (picked chord tones), keep the verse strummed, and finish with a clear outro (let the last chord ring). Arrangement is where you start sounding like you.",
+   "bpm": [
+    65,
+    85
+   ],
+   "prog": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ],
+   "songs": [
+    "2"
+   ],
+   "can": [
+    "Create a 4-bar intro",
+    "Create an outro",
+    "Play the full arrangement through once"
+   ]
+  },
+  {
+   "p": 4,
+   "t": "Song project 3 and checkpoint",
+   "g": "Work up a harder song and review your progress.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "F",
+    "Em",
+    "D"
+   ],
+   "s": [
+    "S3",
+    "S7"
+   ],
+   "k": [
+    "P2",
+    "P3"
+   ],
+   "tech": "Pick a more challenging song (intermediate or advanced). Break it down, record it, review it against the checkpoint list.",
+   "bpm": [
+    65,
+    90
+   ],
+   "prog": null,
+   "songs": [
+    "2",
+    "3"
+   ],
+   "can": [
+    "Play the song with fluent changes",
+    "Record it and note two fixes",
+    "Compare your recording with the recording from week 26"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "CAGED overview",
+   "g": "Learn how five open shapes move up the neck.",
+   "new": [],
+   "rev": [
+    "C",
+    "A",
+    "G",
+    "E",
+    "D"
+   ],
+   "s": [],
+   "k": [],
+   "tech": "The five open shapes C, A, G, E, D can each be moved up the neck with a barre, giving five ways to play any chord. Start with the E and A shapes you know, then add D and C.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": null,
+   "songs": null,
+   "can": [
+    "Name the five CAGED shapes",
+    "Play a G chord in two different places",
+    "Play one progression with two shape families"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "CAGED: C and D shapes",
+   "g": "Add the other two movable shapes.",
+   "new": [],
+   "rev": [
+    "F",
+    "Bm"
+   ],
+   "s": [],
+   "k": [],
+   "tech": "The C shape and the D shape, played higher on the neck. Learn to see where each chord lives in several positions.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": null,
+   "songs": null,
+   "can": [
+    "Find a C chord at the 5th fret with the C shape",
+    "Find a D chord at the 5th fret with the D shape",
+    "Map a chord in three places"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "Triads on the top strings",
+   "g": "Three-note chords for lighter, brighter rhythm.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ],
+   "s": [],
+   "k": [],
+   "tech": "Major triads on strings 1-3 and 2-4: small shapes that cut through a mix and work well for rhythm fills. Learn the three inversions of one chord.",
+   "bpm": [
+    60,
+    85
+   ],
+   "prog": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ],
+   "songs": null,
+   "can": [
+    "Play three inversions of one triad",
+    "Use a triad as a rhythm fill",
+    "Change between triads without a gap"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "Scales across the neck",
+   "g": "Connect pentatonic positions across the fretboard.",
+   "new": [],
+   "rev": [
+    "Am",
+    "G",
+    "F",
+    "E"
+   ],
+   "s": [],
+   "k": [],
+   "tech": "Connect all five pentatonic positions. Name the root notes in each. Play the scale across the neck slowly.",
+   "bpm": [
+    60,
+    85
+   ],
+   "prog": [
+    "Am",
+    "G",
+    "F",
+    "E"
+   ],
+   "songs": null,
+   "can": [
+    "Play two positions connected",
+    "Name the root notes in each position",
+    "Improvise using at least two positions"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "Improvising",
+   "g": "Create solos and melodies on the spot.",
+   "new": [],
+   "rev": [
+    "Am",
+    "G",
+    "F",
+    "E"
+   ],
+   "s": [],
+   "k": [],
+   "tech": "Target chord tones. Play call and response: play a phrase, then answer it. Use a backing track (search 'Am backing track'). Rests are notes too.",
+   "bpm": [
+    60,
+    90
+   ],
+   "prog": [
+    "Am",
+    "G",
+    "F",
+    "E"
+   ],
+   "songs": null,
+   "can": [
+    "Improvise 8 bars over a backing track",
+    "Use call and response",
+    "Include at least two rests"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "Advanced strumming",
+   "g": "Ghost strums, syncopation and a 16th-note feel.",
+   "new": [],
+   "rev": [
+    "Am",
+    "F",
+    "C",
+    "G"
+   ],
+   "s": [
+    "S3",
+    "S7"
+   ],
+   "k": [],
+   "tech": "Ghost strums: keep your arm moving constantly, but only some strums touch the strings. Syncopation: accent the off-beats. Practise with the metronome at moderate tempo.",
+   "bpm": [
+    70,
+    95
+   ],
+   "prog": [
+    "Am",
+    "F",
+    "C",
+    "G"
+   ],
+   "songs": null,
+   "can": [
+    "Keep the arm moving through a full bar",
+    "Accent the &",
+    "Sound consistent at 85 BPM"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "Chord melody",
+   "g": "Play a melody and its chords at the same time.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ],
+   "s": [],
+   "k": [
+    "P3",
+    "P4"
+   ],
+   "tech": "Play the melody on the top strings with chords underneath. Simplify chords to 2 or 3 notes where needed. Start with a slow, familiar melody.",
+   "bpm": [
+    55,
+    75
+   ],
+   "prog": null,
+   "songs": [
+    "1",
+    "2"
+   ],
+   "can": [
+    "Play melody and chord notes together for 2 bars",
+    "Keep the melody louder",
+    "Choose which chord notes to keep"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "Ear training",
+   "g": "Find notes and melodies by ear.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ],
+   "s": [],
+   "k": [],
+   "tech": "Sing a note, then find it on the guitar. Learn to hear major and minor thirds and perfect fifths. Work out the first phrase of a simple song in the key of C by ear.",
+   "bpm": [
+    60,
+    80
+   ],
+   "prog": null,
+   "songs": [
+    "1"
+   ],
+   "can": [
+    "Find a sung note within three tries",
+    "Tell a major from a minor chord by ear",
+    "Work out a short melody by ear"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "Capo and transposition mastery",
+   "g": "Play any song in a key that suits you.",
+   "new": [],
+   "rev": [
+    "G",
+    "Em",
+    "C",
+    "D"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [],
+   "tech": "Play the same progression in three keys, using both capo shapes and barre chords. Choose the key that suits your voice. Transposition is how you make any song playable.",
+   "bpm": [
+    65,
+    85
+   ],
+   "prog": [
+    "G",
+    "Em",
+    "C",
+    "D"
+   ],
+   "songs": [
+    "2"
+   ],
+   "can": [
+    "Play a progression in three keys",
+    "Use a capo to match a recording",
+    "Explain why a capo changes the key"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "Performance skills",
+   "g": "Play through without stopping and recover from mistakes.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ],
+   "s": [
+    "S3",
+    "S7"
+   ],
+   "k": [
+    "P2"
+   ],
+   "tech": "Play a song all the way through without stopping. If you make a mistake, keep going. Record a video. Set up like a performance: tune, count in, finish with a clear last chord.",
+   "bpm": [
+    65,
+    90
+   ],
+   "prog": null,
+   "songs": [
+    "1",
+    "2"
+   ],
+   "can": [
+    "Play a song through without stopping",
+    "Recover from a deliberate mistake",
+    "Record a video of a full performance"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "Song project 4: advanced",
+   "g": "Work up an advanced Hindi or Telugu song.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "F",
+    "Em",
+    "D"
+   ],
+   "s": [
+    "S3",
+    "S7"
+   ],
+   "k": [
+    "P2",
+    "P3"
+   ],
+   "tech": "Choose an advanced song (fingerstyle, lead or fast changes). Split it into small pieces, learn each slowly with the metronome, then assemble.",
+   "bpm": [
+    60,
+    90
+   ],
+   "prog": null,
+   "songs": [
+    "3"
+   ],
+   "can": [
+    "Play each section of the song",
+    "Play the whole song slowly and cleanly",
+    "Record and compare with your first recordings"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "Write something original",
+   "g": "Compose a simple progression and melody.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "F",
+    "Em"
+   ],
+   "s": [
+    "S3"
+   ],
+   "k": [],
+   "tech": "Write a 4-chord progression and a simple melody over it (use the pentatonic scale). Record a rough demo as a voice memo. Do not aim for perfect: finish it.",
+   "bpm": [
+    60,
+    85
+   ],
+   "prog": [
+    "C",
+    "G",
+    "Am",
+    "F"
+   ],
+   "songs": null,
+   "can": [
+    "Write a 4-chord progression",
+    "Write a short melody",
+    "Record a demo"
+   ]
+  },
+  {
+   "p": 5,
+   "t": "Year-one checkpoint",
+   "g": "Review the year and plan the next.",
+   "new": [],
+   "rev": [
+    "C",
+    "G",
+    "Am",
+    "F",
+    "Em",
+    "D"
+   ],
+   "s": [
+    "S3",
+    "S7"
+   ],
+   "k": [
+    "P2"
+   ],
+   "tech": "Record a five-song set. Do an honest self-assessment: which skills are strong, which are weak. Decide next year's focus: lead guitar, fingerstyle, theory, jazz chords, or classical technique.",
+   "bpm": [
+    65,
+    90
+   ],
+   "prog": null,
+   "songs": [
+    "1",
+    "2",
+    "3"
+   ],
+   "can": [
+    "Play a five-song set",
+    "Write three strengths and three weaknesses",
+    "Choose next year's focus"
+   ]
+  }
+ ]
+}
