@@ -4207,6 +4207,7 @@ function progressView(){
   let h=heroHTML();
   h+=`<div class="card"><h2>Summary</h2><div class="row between"><div>Days practised: <b>${done}</b> of ${TOTAL_DAYS}</div><div>Minutes: <b>${Object.values(state.days).filter(r=>r.done&&!r.skipped).reduce((a,r)=>a+(r.min||15),0)}</b></div><div>Best streak: <b>${state.best}</b></div></div><div class="bar" style="margin-top:12px"><i style="width:${done/TOTAL_DAYS*100}%"></i></div>
    <p class="small muted" style="margin-top:10px">Honest expectation: 15 minutes a day of real practice for a year gets most people to a confident intermediate player who can play many songs cleanly. Advanced playing takes years of continued practice, and this plan sets you up for it.</p></div>`;
+  h+=offlineCardHTML();
   h+=syncCard();
   h+=`<div class="card"><h2>Daily practice length</h2><p class="small muted">Practice time only (warm up on your own first). Split about 60% Skill, 40% Play.</p><select id="minutesSel" aria-label="Practice minutes">${[10,12,15,20,25,30].map(m=>`<option ${state.minutes===m?'selected':''}>${m}</option>`).join('')}</select> <span class="small muted">minutes</span></div>`;
   h+=`<div class="card"><h2>Already play a bit?</h2><p class="small muted">Mark the first N weeks as known so the plan starts later. This does not change your streak.</p><div class="row"><label class="small muted">Weeks already known <input type="number" id="knownWeeks" min="0" max="51" value="0" style="width:80px"></label><button class="btn" data-go="known">Apply</button></div></div>`;
@@ -4223,7 +4224,31 @@ function render(){
   if(state.tab!=='songs'||!state.songOpen)autoStop();
   $('#view').innerHTML=state.tab==='plan'?planView():state.tab==='chords'?chordsView():state.tab==='songs'?songsView():state.tab==='progress'?progressView():todayView();
   updTimer();
+  if(state.tab==='progress') fillOffline();
 }
+
+/* ---------- app and offline status ---------- */
+const BUILD='365e4ce';
+async function offlineReport(){
+  const L=['Build: '+BUILD];
+  const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  L.push('Opened as: '+(standalone?'home-screen app':'browser tab'));
+  L.push('Network now: '+(navigator.onLine?'online':'offline'));
+  if(!location.protocol.startsWith('http')){L.push('This copy was opened as a local file, so offline install does not apply.');return {text:L.join('\n'),ready:false};}
+  if(!('serviceWorker' in navigator)){L.push('Service workers: not supported in this browser.');return {text:L.join('\n'),ready:false};}
+  let reg=null;try{reg=await navigator.serviceWorker.getRegistration();}catch(e){}
+  L.push('Service worker: '+(reg?(reg.active?'active':reg.installing?'installing':reg.waiting?'waiting':'unknown'):'not registered'));
+  L.push('Controlling this page: '+(navigator.serviceWorker.controller?'yes':'no'));
+  let n=0,hasIndex=false;
+  try{for(const k of await caches.keys()){const c=await caches.open(k);const ks=await c.keys();n+=ks.length;if(ks.some(r=>/index\.html$/.test(new URL(r.url).pathname)))hasIndex=true;}}catch(e){}
+  L.push('Files saved for offline: '+n+(hasIndex?' (app page included)':' (app page MISSING)'));
+  const ready=!!(reg&&reg.active&&hasIndex);
+  L.push(ready?'RESULT: ready. You can go offline now.':'RESULT: not ready yet. Stay online, reload, wait 10 seconds, then press Check again.');
+  return {text:L.join('\n'),ready};
+}
+async function fillOffline(){const el=$('#offlineOut');if(!el)return;const r=await offlineReport();el.textContent=r.text;}
+async function resetOffline(){try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();for(const k of await caches.keys())await caches.delete(k);}catch(e){}location.reload();}
+function offlineCardHTML(){return `<div class="card"><h2>App and offline status</h2><p class="small muted">Open this on your phone while online, then press Check. If it says ready, going offline will work.</p><pre id="offlineOut" style="white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin:8px 0">Checking...</pre><div class="row"><button class="btn" data-go="off-check">Check again</button><button class="btn ghost" data-go="off-reset">Reset offline copy</button></div></div>`;}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -4255,7 +4280,9 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='sheetText'){const sh=sheetOf(state.songOpen);sh.text=t.value;sh.u=Date.now();save();return;}if(t.id==='autoSpeed'){Auto.speed=+t.value;return;}if(t.id==='logNotes'){const n=curDay();rec(n).notes=t.value;touch(n);save();}if(t.id==='bpmRange'){Met.bpm=+t.value;const l=$('#bpmLbl');if(l)l.textContent=Met.bpm;}});
 async function go(a){
   const n=curDay();
-  if(a==='tm'){Tm.running?tmPause():(Tm.left===0?(tmReset(),tmStart()):tmStart());}
+  if(a==='off-check'){await fillOffline();toast('Checked');}
+  else if(a==='off-reset'){if(confirm('Clear the offline copy and reload? You must be online. Your progress is not affected.'))resetOffline();}
+  else if(a==='tm'){Tm.running?tmPause():(Tm.left===0?(tmReset(),tmStart()):tmStart());}
   else if(a==='tmnext')tmNext();
   else if(a==='tmreset'){tmReset();updTimer();}
   else if(a==='sheet-back'){state.songOpen=null;autoStop();save(false);render();window.scrollTo(0,0);}

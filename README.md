@@ -8,7 +8,7 @@
 | `pwa/` | The same app packaged for the phone (installable, works offline). |
 
 ## How a day works
-Each day is 15 minutes: Warm-up 3, Skill 7, Play 5. The timer beeps at each change. The week has a theme and every day has a type: Learn, Switch (chord changes), Rhythm, Pick, Song, Record, Play (free play). Each day shows its chord diagrams (tap Hear), strumming or picking pattern, a metronome tempo, a self-check and a log for tempo, how clean it was, and notes.
+Each day is 15 minutes of practice (no warm-up block: do your own warm-up first): Skill 9, Play 6. The timer beeps at the change. You can change the daily length on the Progress tab (10 to 30 minutes, split about 60/40). The week has a theme and every day has a type: Learn, Switch (chord changes), Rhythm, Pick, Song, Record, Play (free play). Each day shows its chord diagrams (tap Hear), strumming or picking pattern, a metronome tempo, a self-check and a log for tempo, how clean it was, and notes.
 
 ## The plan (52 weeks)
 1. Foundations (weeks 1 to 4): holding, tuning, Em, Am, E, A, D, first loop.
@@ -19,14 +19,30 @@ Each day is 15 minutes: Warm-up 3, Skill 7, Play 5. The timer beeps at each chan
 
 Honest expectation: 15 minutes a day for a year takes most people to a confident intermediate player who can play many songs cleanly. Advanced playing takes years of continued practice; this plan sets you up for it. Marked "known" weeks skip ahead if you already play a bit.
 
-## Songs
-28 Hindi and Telugu songs in three levels, with YouTube search links. Levels are my estimate. Chord charts differ between versions, so check a licensed chart or an easy-chords lesson. No lyrics or tabs are included.
+## Songs and song sheets
+28 Hindi and Telugu songs in three levels (levels are my estimate), plus "My songs" where you can add any song. Every song has a **Sheet** that opens already filled in:
+- A chord arrangement matched to your skills: **Starter** (open chords, from week 8), **Fuller** (adds F, Dm, Bm, from week 16), **Colour** (sus and maj7 chords with a picking pattern, from week 32). The app recommends the version for your current week and you can switch any time.
+- A strumming or picking pattern, a practice tempo and a capo suggestion.
+- Chords above the words, tap-to-hear chords, diagrams for every chord in the song, capo and key shift, and autoscroll.
+
+How reliable are the chords? Only **Tum Hi Ho** is partly based on published guitar charts (chord names only, simplified). The other 27 are my **level-matched estimates**, labelled as such in the app: they are practice loops, not confirmed chords of the song. Play along with the recording and adjust by ear. When you reach a song, tell Claude its name and it can look up published chord data and update the arrangement.
+
+**Lyrics are not included** (copyright, and that does not change on request). Each chart has "(your words here)" lines under the chords: type or paste your own words there and they line up under the chords. Each song has a "Find lyrics" link. You can also paste a whole chart you trust over the arrangement (chords above words, or `[Am]inside words`). Section names like Verse, Chorus, Mukhda, Antara and Pallavi are recognised.
+
+Charts and words you add stay on your devices, and in your private gist if sync is on (a secret gist is unlisted, not private).
 
 ## Phone setup (once)
 Create a SEPARATE GitHub repo (for example `guitar-practice`) under your personal account, public, and upload the six files from `pwa/`. Settings, Pages, deploy from main, root. Then on the iPhone open the address in Safari, Share, Add to Home Screen, and open it from the icon. Do not put these files in your DevOps tracker repo: both apps have a service worker, and sharing one repo would make them overwrite each other's offline copy.
 
 ## Sync (optional)
-Progress, Sync across devices. Use the same GitHub token as your DevOps tracker (Gists permission only). You can paste the SAME Gist ID: this app only reads and writes its own file, `guitar-progress.json`, and leaves the others alone. Without sync, use Export backup and Import backup.
+Progress, Sync across devices. Use a fine-grained GitHub token with only the Gists permission (steps are also inside the app under Sync, One-time setup). You can reuse the token from your DevOps tracker. You can paste the SAME Gist ID: this app only reads and writes its own file, `guitar-progress.json`, and leaves the others alone. Without sync, use Export backup and Import backup.
 
 ## Coaching
 Progress, Copy practice report. Paste it into Claude for feedback. Claude cannot hear you, so it works from your tempo, ratings and notes. If anything hurts (sharp pain, numbness), stop and rest.
+
+## If offline does not work on the phone
+1. Open the app from the **home-screen icon** (Safari: Share, Add to Home Screen), not from a Safari tab or the Shortcuts app. It must be opened **online at least once** from that icon.
+2. In the app go to Progress, then "App and offline status". It must say "RESULT: ready". If not: stay online, press Reset offline copy, wait 10 seconds, press Check again.
+3. Check that all six files sit at the top level of your GitHub repo (index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png, apple-touch-icon.png), not inside a folder.
+4. Then turn on Airplane mode and open the icon again.
+5. Updates arrive on the launch after the next online one. The status panel shows the build id so you can tell which version you are running.
