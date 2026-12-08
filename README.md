@@ -40,6 +40,14 @@ Progress, Sync across devices. Use a fine-grained GitHub token with only the Gis
 ## Coaching
 Progress, Copy practice report. Paste it into Claude for feedback. Claude cannot hear you, so it works from your tempo, ratings and notes. If anything hurts (sharp pain, numbness), stop and rest.
 
+## Listen: let the app hear you play
+The **Listen** tab uses your phone's microphone, analysed on the device (nothing is recorded or uploaded), to give feedback while you practise.
+- **Which chord am I playing?** Strum and let it ring: it names the chord, shows how sure it is, the closest alternatives and the diagram. Choose from today's chords plus the basic open chords (most reliable), all 33 chords (less reliable), or the chords of the open song sheet.
+- **Rhythm and chord check:** one bar of count-in, then you play 4 or 8 bars. You get your real tempo against the target (rushing or dragging), steadiness in milliseconds, a timeline of every strum, which counts you miss, a chord-by-bar check against your progression, and tips. You can add the result to today's notes.
+- Tips for good results: use headphones for the metronome (the click is a higher pitch while listening so the mic is less likely to pick it up), put the phone 30 to 60 cm from the guitar, play in a quiet room, and let chords ring.
+
+Honest limits: it was tuned on synthetic guitar audio, so a real guitar will be messier. Look-alike chords (Em and G, Am and C) are easy to confuse, soft up-strokes in fast patterns can be missed, steadiness reads about 10 to 15 ms higher than your true spread, and "average offset" includes your phone's audio delay (Bluetooth headphones add more). Treat it as a practice aid, not a judge. On iPhone, allow the microphone when asked (Settings, Safari, Microphone if you declined).
+
 ## If offline does not work on the phone
 1. Open the app from the **home-screen icon** (Safari: Share, Add to Home Screen), not from a Safari tab or the Shortcuts app. It must be opened **online at least once** from that icon.
 2. In the app go to Progress, then "App and offline status". It must say "RESULT: ready". If not: stay online, press Reset offline copy, wait 10 seconds, press Check again.
