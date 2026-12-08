@@ -4000,7 +4000,7 @@ function evaluateStreak(){
   touchStreak();save();
 }
 function complete(n){
-  const r=rec(n);if(r.done)return;const t=todayStr();r.done=true;r.doneDate=t;r.min=state.minutes;touch(n);
+  const r=rec(n);if(r.done)return;const t=todayStr();r.done=true;r.doneDate=t;r.min=state.minutes;touch(n);appendFeedback(n);
   if(state.lastDate!==t){state.streak=state.lastDate?state.streak+1:1;}
   if(!state.streak)state.streak=1;
   state.lastDate=t;state.best=Math.max(state.best,state.streak);touchStreak();
@@ -4251,6 +4251,7 @@ function todayView(){
   if(i.pk.length)h+=`<h2>Picking pattern</h2>${i.pk.map(p=>patternHTML(p,'pick')).join('')}`;
   h+='</div>';
   if(i.songs.length&&i.type==='Song'){h+=`<div class="card"><h2>Song suggestions (pick one)</h2>${i.songs.map(s=>`<div class="row between" style="padding:4px 0"><div class="small"><b>${esc(s.t)}</b> <span class="muted">· ${esc(s.film)} · ${esc(s.lang)} · level ${s.lvl}</span></div><button class="btn ghost" data-sheet="${esc(s.t)}">Open sheet</button></div>`).join('')}<p class="small muted" style="margin-top:8px">${esc(PLAN.meta.note)}</p></div>`;}
+  h+=todayCheckHTML(i,n);
   h+=`<div class="card"><h2>Learn from video</h2>${i.links.map(l=>`<a class="vid" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">${esc(l.t)}<small>YouTube search</small></a>`).join('')}<a class="vid" href="https://justinguitar.com/begin" target="_blank" rel="noopener noreferrer">JustinGuitar free beginner course<small>Structured lessons, Grades 1 to 3 (justinguitar.com)</small></a></div>`;
   h+=`<div class="card"><h2>Can you do it?</h2>${i.checks.map((c,k)=>`<label class="chk"><input type="checkbox" data-check="${k}" ${r.checks[k]?'checked':''}><span>${esc(c)}</span></label>`).join('')}
    <h2>Log today</h2><div class="row"><div class="field"><label>Best clean tempo (BPM)</label><input type="number" id="logBpm" min="30" max="240" value="${esc(r.bpm)}" style="width:110px"></div><div class="field"><label>How clean (1 to 5)</label><select id="logRating"><option value="">-</option>${[1,2,3,4,5].map(x=>`<option ${String(r.rating)===String(x)?'selected':''}>${x}</option>`).join('')}</select></div></div>
@@ -4301,6 +4302,7 @@ function progressView(){
   let h=heroHTML();
   h+=`<div class="card"><h2>Summary</h2><div class="row between"><div>Days practised: <b>${done}</b> of ${TOTAL_DAYS}</div><div>Minutes: <b>${Object.values(state.days).filter(r=>r.done&&!r.skipped).reduce((a,r)=>a+(r.min||15),0)}</b></div><div>Best streak: <b>${state.best}</b></div></div><div class="bar" style="margin-top:12px"><i style="width:${done/TOTAL_DAYS*100}%"></i></div>
    <p class="small muted" style="margin-top:10px">Honest expectation: 15 minutes a day of real practice for a year gets most people to a confident intermediate player who can play many songs cleanly. Advanced playing takes years of continued practice, and this plan sets you up for it.</p></div>`;
+  h+=historyCardHTML();
   h+=offlineCardHTML();
   h+=syncCard();
   h+=`<div class="card"><h2>Daily practice length</h2><p class="small muted">Practice time only (warm up on your own first). Split about 60% Skill, 40% Play.</p><select id="minutesSel" aria-label="Practice minutes">${[10,12,15,20,25,30].map(m=>`<option ${state.minutes===m?'selected':''}>${m}</option>`).join('')}</select> <span class="small muted">minutes</span></div>`;
@@ -4316,14 +4318,14 @@ function render(){
   $('#dateLbl').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
   $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${state.tab===k}" data-tab="${k}">${l}</button>`).join('');
   if(state.tab!=='songs'||!state.songOpen)autoStop();
-  if(state.tab!=='listen'&&(Cap.on||Ls.running))listenStop();
+  if(Cap.on||Ls.running){const keep=(Ls.where==='listen'&&state.tab==='listen')||(Ls.where==='today'&&state.tab==='today');if(!keep)listenStop();}
   $('#view').innerHTML=state.tab==='plan'?planView():state.tab==='listen'?listenView():state.tab==='chords'?chordsView():state.tab==='songs'?songsView():state.tab==='progress'?progressView():todayView();
   updTimer();
   if(state.tab==='progress') fillOffline();
 }
 
 /* ---------- app and offline status ---------- */
-const BUILD='ad88a4d';
+const BUILD='fbc04c6';
 async function offlineReport(){
   const L=['Build: '+BUILD];
   const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
@@ -4369,7 +4371,7 @@ async function capStart(){
   Cap.on=true;Cap.t0=c.currentTime;return true;
 }
 function capStop(){try{if(Cap.node){Cap.node.disconnect();if(Cap.node.port)Cap.node.port.onmessage=null;if('onaudioprocess' in Cap.node)Cap.node.onaudioprocess=null;}if(Cap.src)Cap.src.disconnect();if(Cap.stream)Cap.stream.getTracks().forEach(tr=>tr.stop());}catch(e){}Cap.on=false;Cap.node=null;Cap.src=null;Cap.stream=null;}
-function listenStop(){Ls.running=false;Ls.cancel=true;clearInterval(Ls.timer);Ls.timer=null;if(Met.on){Met.stop();}Met.hi=false;capStop();const b=$('[data-go=ls-chord]');if(b)b.textContent='Start listening';const r=$('[data-go=ls-rhythm]');if(r)r.textContent='Start the check';}
+function listenStop(){Ls.tok=(Ls.tok||0)+1;Ls.running=false;Ls.cancel=true;clearInterval(Ls.timer);Ls.timer=null;if(Met.on){Met.stop();}Met.hi=false;capStop();const b=$('[data-go=ls-chord]');if(b)b.textContent='Start listening';const r=$('[data-go=ls-rhythm]');if(r)r.textContent='Start the check';}
 function noiseFloor(){const n=Math.min(Cap.w,Math.round(Cap.sr*0.7)),a=Math.round(Cap.sr*0.1);if(n-a<2048)return Cap.noise;let s=0;for(let i=a;i<n;i++)s+=Cap.buf[i]*Cap.buf[i];return Math.min(0.02,Math.sqrt(s/(n-a)));}
 function listenDefaults(){const i=dayInfo(curDay()),wk=i.wk;return {bpm:i.bpm,pat:(wk.s[0]||wk.k[0]||'S3'),prog:(wk.prog||uniq([...(wk.new||[]),...(wk.rev||[])]).slice(0,4)||[]).join(' '),chords:i.chords};}
 const BASIC=['Em','Am','E','A','D','C','G'];
@@ -4403,7 +4405,7 @@ function chordTick(){
   Ls.last=best;Ls.lastVoted=voted;out.innerHTML=chordOutHTML(best,voted,cents);}
 async function listenToggleChord(){
   if(Ls.running&&Ls.mode==='chord'){listenStop();render();return;}
-  listenStop();Ls.cancel=false;const ok=await capStart();if(!ok){const o=$('#lsOut');if(o)o.innerHTML=`<p class="err-text">${esc(Cap.err)}</p>`;return;}
+  listenStop();Ls.cancel=false;Ls.where='listen';const ok=await capStart();if(!ok){const o=$('#lsOut');if(o)o.innerHTML=`<p class="err-text">${esc(Cap.err)}</p>`;return;}
   Ls.running=true;Ls.mode='chord';Ls.hist=[];Ls.noiseSet=false;$('[data-go=ls-chord]').textContent='Stop listening';
   const o=$('#lsOut');if(o)o.innerHTML='<p class="muted">Listening. Stay quiet for a second, then strum a chord and let it ring.</p>';
   clearInterval(Ls.timer);Ls.tick=0;Ls.timer=setInterval(()=>{Ls.tick++;meterTick();if(Ls.tick%2===0)chordTick();},110);}
@@ -4426,35 +4428,155 @@ function rhythmResultHTML(r,chords){
   if(chords&&chords.length){h+=`<h2>Chord by bar</h2><div class="row">${chords.map((c,i)=>`<div class="chord" style="width:96px"><div class="small muted">bar ${i+1}</div><b>${esc(c.expected)}</b><div class="${c.ok?'ok-text':'err-text'}">${c.ok?'✓':'✗ heard '+esc(c.heard)}</div><div class="small muted">${c.note?esc(c.note):Math.round(c.score*100)+'%'}</div></div>`).join('')}</div><p class="small muted">Checked against the chords you entered, one chord per bar. Chords that share notes (Em and G, Am and C) are easy to confuse, so treat a ✗ as "check this one", not a verdict.</p>`;}
   h+=`<h2>What to work on</h2><ul class="plain">${rhythmTips(r).map(x=>`<li>• ${esc(x)}</li>`).join('')}</ul>`;
   return h;}
+function verdictFromRank(r,exp,floor){floor=floor||0.75;const top=r[0],mine=r.find(q=>q.name===exp)||{score:0};let ok=mine.score>=top.score-0.045&&mine.score>floor,note='';
+  if(!ok&&mine.score>floor&&isSuperset(top.name,exp)){ok=true;note='extra note rang ('+top.name+')';}   // an added note is a different mistake from a wrong note, and ring-over from the previous chord fakes it
+  return {ok,note,heard:top.name,score:mine.score};}
+function weakStrings(mag,n,sr,exp){ // looks at each fretted string's OWN pitch: a clearly missing one is muted or weak (an estimate; skipped when another string's overtone could hide it)
+  const ch=PLAN.chords[exp],df=sr/n,fs=[];ch.f.forEach((f,i)=>{if(f>=0)fs.push({i,f0:STR_FREQ[i]*Math.pow(2,f/12)});});
+  const peakAt=f0=>{const k0=Math.max(1,Math.floor(f0*0.975/df)),k1=Math.min(mag.length-1,Math.ceil(f0*1.025/df));let m=0;for(let k=k0;k<=k1;k++)if(mag[k]>m)m=mag[k];return m;};
+  const vals=fs.map(s=>({i:s.i,f0:s.f0,m:peakAt(s.f0),amb:fs.some(o=>o.i!==s.i&&[1,2,3,4,5,6].some(h=>Math.abs(o.f0*h/s.f0-1)<0.035))})),ref=vals.map(v=>v.m).sort((a,b)=>a-b)[vals.length>>1];
+  if(!(ref>0))return [];return vals.filter(v=>!v.amb&&v.f0>=120&&v.m<0.2*ref).map(v=>v.i);}
+function hasStrum(x,sr){const B=2048,r=[];for(let a=0;a+B<=x.length;a+=B){let s=0;for(let i=0;i<B;i++)s+=x[a+i]*x[a+i];r.push(Math.sqrt(s/B));}if(r.length<4)return false;const sorted=r.slice().sort((p,q)=>p-q),noise=sorted[Math.floor(sorted.length*0.2)],peak=sorted[sorted.length-1];return peak>Math.max(0.006,3*noise);}
+function analyzeShape(x,sr,exp){
+  if(!hasStrum(x,sr))return {heard:false};
+  const raw=detectOnsets(x,sr,0.3);if(!raw.length)return {heard:false};
+  const o=raw.reduce((a,b)=>b.v>a.v?b:a),s0=Math.round((o.t+0.1)*sr);let n=16384;if(s0+n>x.length)n=8192;if(s0+n>x.length)return {heard:false};
+  const set=uniq([exp,...BASIC,...neighborsOf(exp)]),best=detectChord(x,s0,n,sr,set),v=verdictFromRank(best.r,exp),mag=new Float32Array(n/2);fftMag(x,s0,n,mag);
+  return {heard:true,ok:v.ok,note:v.note,top:v.heard,score:v.score,weak:v.ok||v.score>0.5?weakStrings(mag,n,sr,exp):[]};}
+function analyzeChanges(x,sr,A,B){
+  const raw=detectOnsets(x,sr,0.2),set=uniq([A,B,...neighborsOf(A),...neighborsOf(B)]),seq=[];
+  raw.forEach((o,k)=>{const next=raw[k+1]?raw[k+1].t:o.t+0.7,s0=Math.round((o.t+0.05)*sr),avail=Math.round((next-o.t-0.09)*sr);let n=16384;while(n>avail&&n>4096)n>>=1;
+    if(n>avail||s0+n>x.length){seq.push({t:o.t,lab:null});return;}
+    const r=detectChord(x,s0,n,sr,set).r,top=r[0],sA=(r.find(q=>q.name===A)||{score:0}).score,sB=(r.find(q=>q.name===B)||{score:0}).score,m=Math.max(sA,sB),which=sA>=sB?A:B,floor=n<16384?0.68:0.75;
+    seq.push({t:o.t,lab:(m>floor&&(m>=top.score-0.045||isSuperset(top.name,which)))?which:'?'});});
+  let changes=0,prev=null;seq.forEach(s=>{if(s.lab===A||s.lab===B){if(prev&&prev!==s.lab)changes++;prev=s.lab;}else prev=null;});
+  const labeled=seq.filter(s=>s.lab===A||s.lab===B).length;
+  return {strums:seq.length,labeled,changes,seq};}
 function analyzeRun(x,sr,baseTime,cfg){
   const slotDur=60/cfg.bpm*cfg.beats/cfg.slots.length,raw=detectOnsets(x,sr,Math.max(0.07,Math.min(0.12,0.45*slotDur))),onsets=raw.map(o=>({t:o.t+baseTime,v:o.v}));onsets.nz=raw.nz;const r=evalRhythm(onsets,cfg);let chords=null;
   if(r.ok&&cfg.prog&&cfg.prog.length){const names=uniq(cfg.prog);chords=[];
     for(let b=0;b<cfg.bars;b++){const bs=r.start+b*r.barDur+r.phi,i0=Math.round((bs+0.35*r.barDur-baseTime)*sr),i1=Math.round((bs+0.95*r.barDur-baseTime)*sr),exp=cfg.prog[b%cfg.prog.length];
       // compare with the expected chord's close relatives too, so "almost right" (A instead of Am) is caught
-      const set=uniq([...names,...neighborsOf(exp)]),among=chordOverSpan(x,i0,i1,sr,set),top=among.r[0],mine=among.r.find(q=>q.name===exp);
-      let ok=mine.score>=top.score-0.045&&mine.score>0.75,note='';
-      if(!ok&&mine.score>0.75&&isSuperset(top.name,exp)){ok=true;note='extra note rang ('+top.name+')';}   // an added note is a different mistake from a wrong note, and ring-over from the previous chord fakes it
-      chords.push({expected:exp,heard:top.name,ok,note,score:mine.score,closest:top.name});}}
+      const set=uniq([...names,...neighborsOf(exp)]),among=chordOverSpan(x,i0,i1,sr,set),v=verdictFromRank(among.r,exp);
+      chords.push({expected:exp,heard:v.heard,ok:v.ok,note:v.note,score:v.score,closest:v.heard});}}
   return {r,chords};}
-async function listenRunRhythm(){
-  if(Ls.running&&Ls.mode==='rhythm'){listenStop();render();return;}
-  listenStop();Ls.cancel=false;const out=$('#rhOut'),st=$('#rhStatus');
-  const bpm=Math.max(40,Math.min(160,+$('#rhBpm').value||60)),pid=$('#rhPat').value,bars=+$('#rhBars').value||4,prog=($('#rhProg').value||'').split(/[\s,–-]+/).filter(c=>PLAN.chords[c]);
-  const ok=await capStart();if(!ok){out.innerHTML=`<p class="err-text">${esc(Cap.err)}</p>`;return;}
-  Ls.running=true;Ls.mode='rhythm';$('[data-go=ls-rhythm]').textContent='Cancel';out.innerHTML='';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function segFrom(t0,t1){const a0=Math.max(0,Math.round(t0*Cap.sr-Cap.base)),a1=Math.min(Cap.w,Math.round(t1*Cap.sr-Cap.base));return {x:Cap.buf.slice(a0,a1),baseTime:(Cap.base+a0)/Cap.sr};}
+async function rhythmCore(cfg,say){
+  const tok=Ls.tok,{bpm,pid,bars,prog}=cfg,ok=await capStart();if(!ok)return {error:Cap.err};if(tok!==Ls.tok){capStop();return {cancelled:true};}
   const c=audio(),slots=patSlots(pid),beats=patBeats(pid),barDur=60/bpm*beats,countIn=1,t0=c.currentTime+1.2,total=(countIn+bars)*barDur;
   Met.bpm=bpm;Met.beats=beats;Met.hi=true;if(Met.on)Met.stop();Met.start(t0);
   clearInterval(Ls.timer);Ls.timer=setInterval(()=>{meterTick();const e=c.currentTime-t0;
-    if(e<0)st.textContent='Get ready... the click starts in a moment.';else if(e<countIn*barDur)st.textContent='Count-in: listen to the click ('+(Math.floor(e/(60/bpm))+1)+')';
-    else if(e<total)st.textContent='Play now: bar '+Math.min(bars,Math.floor((e-countIn*barDur)/barDur)+1)+' of '+bars;},100);
-  while(!Ls.cancel&&c.currentTime<t0+total+0.45)await new Promise(r=>setTimeout(r,80));
-  if(Ls.cancel)return;
-  clearInterval(Ls.timer);Met.stop();Met.hi=false;st.textContent='Analysing...';await new Promise(r=>setTimeout(r,60));
-  const a0=Math.max(0,Math.round((t0-0.3-(Cap.base/Cap.sr))*Cap.sr)),a1=Math.min(Cap.w,Math.round((t0+total+0.45-(Cap.base/Cap.sr))*Cap.sr)),seg=Cap.buf.slice(a0,a1),baseTime=(Cap.base+a0)/Cap.sr;
-  const res=analyzeRun(seg,Cap.sr,baseTime,{bpm,slots,beats,bars,countIn,t0,pid,prog});
-  Ls.res={res,bpm,pid,bars};capStop();Ls.running=false;st.textContent='Done.';$('[data-go=ls-rhythm]').textContent='Start the check';
-  out.innerHTML=rhythmResultHTML(res.r,res.chords)+(res.r.ok?'<div class="row" style="margin-top:12px"><button class="btn" data-go="ls-note">Add result to today\'s notes</button><button class="btn ghost" data-go="ls-rhythm">Try again</button></div>':'');
+    if(e<0)say('Get ready... the click starts in a moment.');else if(e<countIn*barDur)say('Count-in: listen to the click ('+(Math.floor(e/(60/bpm))+1)+')');
+    else if(e<total)say('Play now: bar '+Math.min(bars,Math.floor((e-countIn*barDur)/barDur)+1)+' of '+bars);},100);
+  while(tok===Ls.tok&&c.currentTime<t0+total+0.45)await sleep(80);
+  if(tok!==Ls.tok)return {cancelled:true};
+  clearInterval(Ls.timer);Met.stop();Met.hi=false;say('Analysing...');await sleep(60);
+  const s=segFrom(t0-0.3,t0+total+0.45),res=analyzeRun(s.x,Cap.sr,s.baseTime,{bpm,slots,beats,bars,countIn,t0,pid,prog});
+  return {res,bpm,pid,bars};}
+async function listenRunRhythm(){
+  if(Ls.running&&Ls.mode==='rhythm'){listenStop();render();return;}
+  listenStop();Ls.cancel=false;Ls.where='listen';const tok=Ls.tok,out=$('#rhOut');
+  const bpm=Math.max(40,Math.min(160,+$('#rhBpm').value||60)),pid=$('#rhPat').value,bars=+$('#rhBars').value||4,prog=($('#rhProg').value||'').split(/[\s,–-]+/).filter(c=>PLAN.chords[c]);
+  Ls.running=true;Ls.mode='rhythm';$('[data-go=ls-rhythm]').textContent='Cancel';out.innerHTML='';
+  const R=await rhythmCore({bpm,pid,bars,prog},s=>{const e=$('#rhStatus');if(e)e.textContent=s;});
+  if(R.cancelled||tok!==Ls.tok)return;
+  Ls.running=false;capStop();const btn=$('[data-go=ls-rhythm]');if(btn)btn.textContent='Start the check';const st=$('#rhStatus');
+  if(R.error){if($('#rhOut'))$('#rhOut').innerHTML=`<p class="err-text">${esc(R.error)}</p>`;if(st)st.textContent='';return;}
+  Ls.res={res:R.res,bpm,pid,bars};if(st)st.textContent='Done.';
+  if($('#rhOut'))$('#rhOut').innerHTML=rhythmResultHTML(R.res.r,R.res.chords)+(R.res.r.ok?'<div class="row" style="margin-top:12px"><button class="btn" data-go="ls-note">Add result to today\'s notes</button><button class="btn ghost" data-go="ls-rhythm">Try again</button></div>':'');
 }
+
+/* ---------- listening inside the daily lesson ---------- */
+const STRN=['low E','A','D','G','B','high e'];
+const goalFor=wk=>wk.p===1?15:wk.p===2?25:30;
+function saveEntry(n,e){const r=rec(n);r.listen=(r.listen||[]).concat([e]).slice(-6);touch(n);save();}
+async function changesRun(A,B,say){
+  const tok=Ls.tok,ok=await capStart();if(!ok)return {error:Cap.err};if(tok!==Ls.tok){capStop();return {cancelled:true};}const c=audio(),dur=30;
+  for(let k=3;k>=1&&tok===Ls.tok;k--){say('Get ready... '+k);beep();await sleep(950);}
+  if(tok!==Ls.tok)return {cancelled:true};
+  const t0=c.currentTime;beep();clearInterval(Ls.timer);
+  Ls.timer=setInterval(()=>{meterTick();say('Play now: change between '+A+' and '+B+' as cleanly as you can ('+Math.max(0,Math.ceil(dur-(c.currentTime-t0)))+' s left)');},200);
+  while(tok===Ls.tok&&c.currentTime<t0+dur)await sleep(100);
+  clearInterval(Ls.timer);if(tok!==Ls.tok)return {cancelled:true};
+  beep();say('Analysing...');await sleep(80);
+  const s=segFrom(t0+0.5,t0+dur-0.05),res=analyzeChanges(s.x,Cap.sr,A,B),span=dur-0.55;
+  return {entry:{k:'changes',at:Date.now(),A,B,dur:span,changes:res.changes,strums:res.strums,labeled:res.labeled,perMin:+(res.changes*60/span).toFixed(1)}};}
+async function shapeRun(names,say,show){
+  const tok=Ls.tok,ok=await capStart();if(!ok)return {error:Cap.err};if(tok!==Ls.tok){capStop();return {cancelled:true};}const c=audio(),items=[];
+  for(const nm of names){
+    for(let k=2;k>=1&&tok===Ls.tok;k--){say('Next: '+nm+' ... '+k);await sleep(800);}
+    if(tok!==Ls.tok)return {cancelled:true};
+    const t0=c.currentTime;beep();clearInterval(Ls.timer);Ls.timer=setInterval(meterTick,150);
+    say('Play '+nm+' once and let it ring...');while(tok===Ls.tok&&c.currentTime<t0+4.6)await sleep(100);
+    clearInterval(Ls.timer);if(tok!==Ls.tok)return {cancelled:true};
+    const s=segFrom(t0+0.45,t0+4.6),r=analyzeShape(s.x,Cap.sr,nm);
+    items.push(r.heard?{chord:nm,ok:r.ok,heard:r.top,note:r.note,score:+r.score.toFixed(2),weak:r.weak.map(i=>STRN[i])}:{chord:nm,ok:false,noStrum:true,weak:[]});
+    show('<div class="row">'+items.map(it=>`<div class="chord" style="width:104px"><b>${esc(it.chord)}</b><div class="${it.ok?'ok-text':'err-text'}">${it.noStrum?'not heard':it.ok?'✓':'✗ heard '+esc(it.heard)}</div></div>`).join('')+'</div>');}
+  return {entry:{k:'shape',at:Date.now(),items}};}
+function entryFromRhythm(R){const r=R.res.r,ch=R.res.chords;
+  if(!r.ok)return {k:'rhythm',at:Date.now(),pid:R.pid,bpm:R.bpm,failed:true,heard:r.heard,expected:r.expected};
+  return {k:'rhythm',at:Date.now(),pid:R.pid,bpm:R.bpm,bars:R.bars,tempo:+r.tempo.toFixed(1),sigma:Math.round(r.sigma*1000),hits:r.hits,exp:r.expected,extras:r.extras.length,drift:+r.driftPct.toFixed(1),offsetMs:Math.round(r.phi*1000),chordsN:ch?ch.length:0,chordsOk:ch?ch.filter(c=>c.ok).length:0,tips:rhythmTips(r).filter(x=>!/^Nicely done/.test(x)).slice(0,2)};}
+function entrySummary(e){
+  if(e.k==='rhythm')return e.failed?`rhythm ${e.pid} at ${e.bpm} BPM: too few strums heard`:`rhythm ${e.pid} at ${e.bpm} BPM: tempo ${e.tempo}, ±${e.sigma} ms, strums ${e.hits}/${e.exp}${e.chordsN?`, chords ${e.chordsOk}/${e.chordsN}`:''}`;
+  if(e.k==='changes')return `chord changes ${e.A}↔${e.B}: ${e.changes} in ${Math.round(e.dur)} s (${e.perMin}/min)`;
+  if(e.k==='shape')return 'chord shapes: '+e.items.map(i=>i.chord+(i.ok?' ✓':' ✗')).join(', ');return '';}
+function buildFeedback(n){
+  const r=rec(n),wk=dayInfo(n).wk,good=[],work=[],next=[];
+  (r.listen||[]).forEach(e=>{
+    if(e.k==='rhythm'){
+      if(e.failed){work.push('The rhythm check heard too few strums. Check the level meter, strum a bit firmer, and keep the phone 30 to 60 cm away.');return;}
+      const rate=e.hits/e.exp,tight=e.sigma<=40,held=Math.abs(e.drift)<=2,allCh=!e.chordsN||e.chordsOk===e.chordsN;
+      if(rate>=0.85)good.push(`Found ${e.hits} of ${e.exp} strums on the ${e.pid} pattern.`);if(tight)good.push(`Steady timing (about ±${e.sigma} ms).`);if(held)good.push(`Held the tempo (${e.tempo} BPM against a target of ${e.bpm}).`);if(e.chordsN&&allCh)good.push('Every chord in the progression was right.');
+      (e.tips||[]).forEach(x=>work.push(x));if(e.chordsN&&!allCh)work.push(`${e.chordsN-e.chordsOk} of ${e.chordsN} bars did not sound like the chord you intended: check those shapes.`);
+      if(rate>=0.85&&tight&&held&&allCh)next.push(`Clean at ${e.bpm} BPM: try ${Math.min(160,e.bpm+4)} BPM next time.`);
+      else if(rate<0.7||e.sigma>65||Math.abs(e.drift)>4)next.push(`Drop to ${Math.max(40,e.bpm-5)} BPM and make it clean before speeding up.`);else next.push(`Stay at ${e.bpm} BPM and repeat until it feels easy.`);}
+    if(e.k==='changes'){const goal=goalFor(wk);
+      if(e.perMin>=goal)good.push(`${e.changes} clean changes between ${e.A} and ${e.B} (${e.perMin} a minute, goal ${goal}).`);else work.push(`${e.changes} clean changes between ${e.A} and ${e.B} (${e.perMin} a minute, goal ${goal}). Practise that pair slowly, then speed up.`);
+      if(e.strums>0&&e.labeled/e.strums<0.7)work.push(`Many strums did not sound like ${e.A} or ${e.B}: check both shapes ring clearly.`);
+      next.push(e.perMin>=goal?'Ready for the next chord pair.':'Do the change test again tomorrow with the same pair.');}
+    if(e.k==='shape')e.items.forEach(it=>{if(it.noStrum){work.push(`I did not hear ${it.chord}. Strum it once and let it ring.`);return;}
+      if(it.ok){good.push(`${it.chord} rang clearly${it.note?' ('+it.note+')':''}.`);if(it.weak.length)work.push(`${it.chord}: the ${it.weak.join(' and ')} string${it.weak.length>1?'s':''} may be muted or weak (an estimate). Pick each string alone to check.`);}
+      else work.push(`${it.chord} sounded like ${it.heard}. Check each finger, then pick the strings one at a time to find the muted or wrong note${it.weak.length?' (the '+it.weak.join(' and ')+' string may be weak)':''}.`);});});
+  return {good:uniq(good),work:uniq(work),next:uniq(next)};}
+function feedbackHTML(n){
+  const r=rec(n);if(!(r.listen||[]).length)return '';const f=buildFeedback(n),ul=a=>`<ul class="plain">${a.map(x=>`<li>• ${esc(x)}</li>`).join('')}</ul>`;
+  return `<h2>Feedback from your playing today</h2>${f.good.length?`<div class="small muted">Went well</div>${ul(f.good)}`:''}${f.work.length?`<div class="small muted" style="margin-top:6px">Work on</div>${ul(f.work)}`:''}${f.next.length?`<div class="small muted" style="margin-top:6px">Next time</div>${ul(f.next)}`:''}<div class="row" style="margin-top:8px"><button class="btn ghost" data-go="td-note">Add to today's notes</button></div>`;}
+function feedbackText(n){const f=buildFeedback(n),d=todayStr();return `Listening feedback (${d}):\n`+(f.good.length?'- Went well: '+f.good.join(' ')+'\n':'')+(f.work.length?'- Work on: '+f.work.join(' ')+'\n':'')+(f.next.length?'- Next: '+f.next.join(' '):'');}
+function appendFeedback(n){const r=rec(n),e=r.listen||[];if(!e.length)return false;const last=e[e.length-1].at;if(r.fbAt===last)return false;r.notes=((r.notes||'')+'\n'+feedbackText(n)).trim();r.fbAt=last;touch(n);return true;}
+function todayCheckHTML(i,n){
+  const wk=i.wk,t=i.type,known=uniq([...(wk.new||[]),...(wk.rev||[])]),prog=wk.prog||known,pairPool=uniq([...known,...(wk.prog||[])]).filter(c=>PLAN.chords[c]);
+  let h=`<div class="card"><h2>Check my playing <span class="badge">optional</span></h2>`,body='';
+  const meter='<div class="row" style="align-items:center;gap:10px;margin:8px 0"><div style="flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden"><div id="lvlBar" style="height:100%;width:0;background:var(--green)"></div></div><span id="lvlTxt" class="small muted">Microphone off</span></div>';
+  if(t==='Play')body='<p class="small muted">Free-play day: nothing to check. Just enjoy it.</p>';
+  else if(t==='Learn'){const nm=(wk.new&&wk.new.length?wk.new:known).slice(0,3);body=nm.length?`<p class="small muted">The app listens to each new chord (${nm.map(esc).join(', ')}) and tells you if it sounds right and whether a string seems muted. About ${nm.length*8} seconds.</p><button class="btn" data-td="shape">Check my chord shape${nm.length>1?'s':''}</button>`:'<p class="small muted">No chord to check today.</p>';}
+  else if(t==='Switch'){if(pairPool.length<2)body='<p class="small muted">No chord pair to test this week.</p>';else body=`<p class="small muted">Change back and forth between two chords for 30 seconds. The app counts your clean changes (goal this week: ${goalFor(wk)} a minute).</p><div class="row"><select id="tdA">${pairPool.map((c,k)=>`<option ${k===0?'selected':''}>${esc(c)}</option>`).join('')}</select><span>↔</span><select id="tdB">${pairPool.map((c,k)=>`<option ${k===1?'selected':''}>${esc(c)}</option>`).join('')}</select><button class="btn" data-td="changes">Start the change test</button></div>`;}
+  else{const pid=(t==='Pick'?(wk.k[0]||wk.s[0]):(wk.s[0]||wk.k[0]))||'S3';
+    body=`<p class="small muted">One bar of count-in, then play the pattern while the app compares each strum with the click${prog.length?' and checks the chords':''}.</p><div class="metagrid"><div class="field"><label>Tempo (BPM)</label><input type="number" id="tdBpm" min="40" max="160" value="${i.bpm}"></div><div class="field"><label>Pattern</label><select id="tdPat">${Object.keys(PLAN.strum).concat(Object.keys(PLAN.pick)).map(k=>`<option value="${k}" ${k===pid?'selected':''}>${k}</option>`).join('')}</select></div><div class="field"><label>Bars</label><select id="tdBars"><option>4</option><option>8</option></select></div></div><div class="field"><label>Chords, one per bar</label><input type="text" id="tdProg" value="${esc(prog.join(' '))}"></div><button class="btn" data-td="rhythm">Check my rhythm</button>`;}
+  h+=body+meter+'<div id="tdStatus" class="small muted" style="min-height:20px"></div><div id="tdOut"></div>';
+  h+=`<div id="tdFb">${feedbackHTML(n)}</div></div>`;return h;}
+async function todayRun(kind){
+  if(Ls.running){listenStop();render();return;}
+  const n=curDay(),i=dayInfo(n);listenStop();Ls.cancel=false;Ls.where='today';Ls.running=true;Ls.mode='today';const tok=Ls.tok;
+  const say=s=>{const e=$('#tdStatus');if(e)e.textContent=s;},show=h=>{const e=$('#tdOut');if(e)e.innerHTML=h;},setBtn=txt=>{const b=$('[data-td="'+kind+'"]');if(b)b.textContent=txt;};
+  const label={rhythm:'Check my rhythm',changes:'Start the change test',shape:'Check my chord shape'+(((i.wk.new||[]).length>1)?'s':'')}[kind];
+  setBtn('Cancel');show('');let R=null,entry=null;
+  try{
+    if(kind==='rhythm'){const cfg={bpm:Math.max(40,Math.min(160,+$('#tdBpm').value||i.bpm)),pid:$('#tdPat').value,bars:+$('#tdBars').value||4,prog:($('#tdProg').value||'').split(/[\s,–-]+/).filter(c=>PLAN.chords[c])};
+      R=await rhythmCore(cfg,say);if(R.res){entry=entryFromRhythm(R);show(rhythmResultHTML(R.res.r,R.res.chords));}}
+    else if(kind==='changes'){const A=$('#tdA').value,B=$('#tdB').value;if(A===B){say('Pick two different chords.');R={cancelled:true};}else{R=await changesRun(A,B,say);if(R.entry){entry=R.entry;show(`<p><b>${entry.changes}</b> clean changes in ${Math.round(entry.dur)} s (${entry.perMin} a minute). ${entry.labeled} of ${entry.strums} strums sounded like ${esc(A)} or ${esc(B)}.</p>`);}}}
+    else if(kind==='shape'){const nm=((i.wk.new||[]).length?i.wk.new:uniq([...(i.wk.new||[]),...(i.wk.rev||[])])).slice(0,3);R=await shapeRun(nm,say,show);if(R.entry)entry=R.entry;}
+  }catch(e){R={error:'Something went wrong: '+(e&&e.message||e)};}
+  if(tok!==Ls.tok||(R&&R.cancelled))return;
+  Ls.running=false;capStop();Met.stop();Met.hi=false;setBtn(label);
+  if(R&&R.error){show(`<p class="err-text">${esc(R.error)}</p>`);say('');return;}
+  if(entry){saveEntry(n,entry);say('Saved to today\'s feedback.');const fb=$('#tdFb');if(fb)fb.innerHTML=feedbackHTML(n);}
+}
+function historyCardHTML(){
+  const rows=[];Object.keys(state.days).forEach(k=>{const r=state.days[k];(r.listen||[]).forEach(e=>rows.push({n:+k,e}));});
+  rows.sort((a,b)=>b.e.at-a.e.at);
+  return `<div class="card"><h2>Listening checks</h2>${rows.length?rows.slice(0,10).map(x=>`<div class="small" style="padding:3px 0"><span class="muted">${new Date(x.e.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})} · day ${x.n}</span> · ${esc(entrySummary(x.e))}</div>`).join(''):'<p class="small muted">None yet. Use "Check my playing" on the Today tab.</p>'}</div>`;}
+
 function listenView(){
   const d=listenDefaults();
   let h=`<div class="card"><h2>Listen: let the app hear you play</h2><p class="small muted">Your phone's microphone is analysed <b>on this device</b> while you play. Nothing is recorded to a file or uploaded. For best results, use <b>headphones</b> for the metronome (so the click is not picked up), put the phone 30 to 60 cm from the guitar, and play in a quiet room. It is a practice aid, not a judge: noisy rooms, a very out-of-tune guitar or chords that share many notes can fool it.</p>
@@ -4480,6 +4602,7 @@ document.addEventListener('click',e=>{
   const to=e.target.closest('[data-tone]');if(to){tone(STR_FREQ[+to.dataset.tone]);return;}
   const cf=e.target.closest('[data-cf]');if(cf){chordFilter=cf.dataset.cf;render();return;}
   const sf=e.target.closest('[data-sf]');if(sf){songFilter=sf.dataset.sf;render();return;}
+  const td=e.target.closest('[data-td]');if(td){todayRun(td.dataset.td);return;}
   const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-week]')){e.preventDefault();e.target.click();}});
@@ -4519,8 +4642,9 @@ async function go(a){
   else if(a==='usebpm'){Met.bpm=dayInfo(n).bpm;render();}
   else if(a==='complete')complete(n);
   else if(a==='freeze')useFreeze();
-  else if(a==='prev'){state.selected=Math.max(1,n-1);tmReset();save(false);render();window.scrollTo(0,0);}
-  else if(a==='next'){state.selected=Math.min(TOTAL_DAYS,n+1);tmReset();save(false);render();window.scrollTo(0,0);}
+  else if(a==='td-note'){if(appendFeedback(n)){save();toast('Added to today\'s notes');render();}else toast('Already in your notes');}
+  else if(a==='prev'){listenStop();state.selected=Math.max(1,n-1);tmReset();save(false);render();window.scrollTo(0,0);}
+  else if(a==='next'){listenStop();state.selected=Math.min(TOTAL_DAYS,n+1);tmReset();save(false);render();window.scrollTo(0,0);}
   else if(a==='known'){const k=Math.max(0,Math.min(51,+$('#knownWeeks').value||0));for(let d=1;d<=k*7;d++){const r=rec(d);if(!r.done){r.done=true;r.skipped=true;r.doneDate=todayStr();touch(d);}}state.selected=null;state.history.unshift({date:todayStr(),label:`Marked weeks 1 to ${k} as already known`});save();render();toast(`Weeks 1 to ${k} marked as known`);}
   else if(a==='report')copyText(practiceReport());
   else if(a==='export'){const b=new Blob([JSON.stringify({app:'guitar15',v:1,state},null,1)],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=`guitar15-backup-${todayStr()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);}

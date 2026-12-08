@@ -48,6 +48,15 @@ The **Listen** tab uses your phone's microphone, analysed on the device (nothing
 
 Honest limits: it was tuned on synthetic guitar audio, so a real guitar will be messier. Look-alike chords (Em and G, Am and C) are easy to confuse, soft up-strokes in fast patterns can be missed, steadiness reads about 10 to 15 ms higher than your true spread, and "average offset" includes your phone's audio delay (Bluetooth headphones add more). Treat it as a practice aid, not a judge. On iPhone, allow the microphone when asked (Settings, Safari, Microphone if you declined).
 
+## Check my playing (inside each lesson)
+Every day on the Today tab has an optional **Check my playing** card. It listens for seconds, not the whole session, because it knows what you were meant to play:
+- **Learn days: chord shape check.** Strum each new chord once. It says if it sounds right, what it sounded like if not, and which string may be muted or weak (an estimate).
+- **Switch days: chord-change test.** Change between two chords for 30 seconds. It counts your clean changes per minute against the weekly goal.
+- **Rhythm, Pick, Song and Record days: rhythm check.** One bar of count-in, then you play. You get tempo, steadiness, a strum timeline, and a chord-by-bar check.
+- **Play days:** nothing to check.
+
+After a check you get **feedback**: what went well, what to work on, and a next-time suggestion (for rhythm, a tempo: +4 BPM if it was clean, -5 if it was shaky). The feedback is added to the day's notes when you complete the session (or with the button), and the Progress tab keeps a history of all listening checks. Only small summaries are stored, never audio, and they sync with the rest of your progress.
+
 ## If offline does not work on the phone
 1. Open the app from the **home-screen icon** (Safari: Share, Add to Home Screen), not from a Safari tab or the Shortcuts app. It must be opened **online at least once** from that icon.
 2. In the app go to Progress, then "App and offline status". It must say "RESULT: ready". If not: stay online, press Reset offline copy, wait 10 seconds, press Check again.
