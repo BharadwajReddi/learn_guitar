@@ -57,6 +57,24 @@ Every day on the Today tab has an optional **Check my playing** card. It listens
 
 After a check you get **feedback**: what went well, what to work on, and a next-time suggestion (for rhythm, a tempo: +4 BPM if it was clean, -5 if it was shaky). The feedback is added to the day's notes when you complete the session (or with the button), and the Progress tab keeps a history of all listening checks. Only small summaries are stored, never audio, and they sync with the rest of your progress.
 
+Your last check result (the timeline and tiles) is kept on the device, so it stays visible after a background sync, a tab switch or a reload, until you start a new check. A sync now only redraws the screen when it actually brought new data.
+
+## Live feedback while you play
+The **rhythm check** (on the Today tab and the Listen tab) now gives approximate feedback **as you play**, not only after the bars:
+- A lane shows the current bar's pattern with the click's position highlighted. Each strum lights up the moment you play it: green (on time), orange (a bit off), red (far off), dashed red (missed), plus an orange diamond for an extra sound.
+- A big message names the latest strum ("On time +8 ms", "Late +45 ms", "Early -38 ms", "Missed", "Extra sound").
+- A rolling line summarises your last 16 strums: percent on time, strums found, average offset, and your real tempo (rushing or dragging).
+- A chord check for each bar appears about halfway through that bar.
+- After the last bar you still get the full, more accurate summary and feedback.
+- Your first strum calibrates your phone's audio delay, so "on time" means "relative to your own average timing". Bars can be 4, 8 or 16.
+
+On **Learn** days the live display confirms the chord you strum (for example "Am ✓"). On **Switch** days it counts your clean changes as you go and says which chord to play next. Feedback arrives roughly 60 ms after a strum; chord confirmations take a little longer because a chord has to ring first. Live feedback is approximate: it can wrongly flag a soft up-strum as missed. Treat the summary at the end as the accurate one.
+
+## Tuner (Tune tab)
+Pluck a string and let it ring. The tuner finds which string it is, shows the note, how many cents sharp or flat, a gauge, and which way to turn the peg. You can lock to one string, hear the reference pitch, and choose Standard, Drop D or Half step down. **Check all strings** walks you through the six strings and saves the result.
+
+The saved tuning feeds the rest of the app: a status pill appears on your lesson checks and on the Listen tab, chord detection starts from your measured tuning offset, and the feedback tells you which strings were out of tune when it matters. Chord checks assume standard tuning. Tuner results are kept on this device only.
+
 ## If offline does not work on the phone
 1. Open the app from the **home-screen icon** (Safari: Share, Add to Home Screen), not from a Safari tab or the Shortcuts app. It must be opened **online at least once** from that icon.
 2. In the app go to Progress, then "App and offline status". It must say "RESULT: ready". If not: stay online, press Reset offline copy, wait 10 seconds, press Check again.

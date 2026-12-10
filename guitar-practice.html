@@ -95,6 +95,23 @@ svg .st{stroke:var(--muted)}svg .fr{stroke:var(--border)}svg .dot{fill:var(--acc
 .metagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .metagrid input,.metagrid select{width:100%}
 ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:3px 0}
+.live{border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0;background:var(--surface2)}
+.livebig{font-size:26px;font-weight:700;text-align:center;min-height:38px;font-family:var(--mono)}
+.slots{display:flex;gap:5px;flex-wrap:nowrap;justify-content:center;margin:12px 0 14px}
+.slot{flex:1 1 0;min-width:0;max-width:50px;border:2px solid var(--border);border-radius:8px;text-align:center;padding:4px 0;position:relative;background:var(--surface)}
+.slot .cnt{display:block;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.slot .sym{display:block;font-size:20px;font-weight:700;color:var(--accent)}
+.slot.skip{opacity:.4}
+.slot.cur{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.slot.g{background:var(--green-dim);border-color:var(--green)}
+.slot.a{background:var(--accent-dim);border-color:var(--accent)}
+.slot.r{background:var(--red-dim);border-color:var(--red)}
+.slot.miss{border-style:dashed;border-color:var(--red)}
+.slot .ex{position:absolute;bottom:-9px;left:50%;width:9px;height:9px;background:var(--accent);transform:translateX(-50%) rotate(45deg);display:none}
+.gauge{position:relative;height:34px;border-radius:8px;overflow:hidden;background:linear-gradient(90deg,var(--red-dim) 0%,var(--accent-dim) 22%,var(--green-dim) 42%,var(--green-dim) 58%,var(--accent-dim) 78%,var(--red-dim) 100%);border:1px solid var(--border);margin:10px 0}
+.gauge i{position:absolute;top:0;bottom:0;width:5px;background:var(--text);left:50%;transform:translateX(-2px);transition:left .12s}
+.gauge b{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--green)}
+.tnnote{font-size:64px;font-weight:700;font-family:var(--mono);text-align:center;line-height:1.1}
 .chip{display:inline-block;border:1px solid var(--border);border-radius:14px;padding:2px 10px;font-size:13px;font-family:var(--mono);margin:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -3843,7 +3860,7 @@ const PLAN = {
  ]
 };
 const KEY='guitar_v1', SYNC_KEY='guitar_sync_v1', SYNC_FILE='guitar-progress.json';
-const TABS=[['today','Today'],['plan','Plan'],['listen','Listen'],['chords','Chords'],['songs','Songs'],['progress','Progress']];
+const TABS=[['today','Today'],['plan','Plan'],['listen','Listen'],['tune','Tune'],['chords','Chords'],['songs','Songs'],['progress','Progress']];
 const DAYTYPES=['Learn','Switch','Rhythm','Pick','Song','Record','Play'];
 let SEG=[['Skill',9],['Play',6]];
 function setMinutes(m){m=Math.max(5,Math.min(60,+m||15));const s=Math.round(m*0.6);SEG=[['Skill',s],['Play',m-s]];}
@@ -4038,11 +4055,12 @@ async function syncNow(){
   syncing=true;status('Syncing...','muted');
   try{
     const g=await gistReq('GET','/gists/'+c.gistId);const f=(g.files||{})[SYNC_FILE];
-    if(f){if(f.truncated)throw new Error('progress file too large for the Gist API');try{mergeRemote(JSON.parse(f.content));}catch(e){}}
+    let changed=false;const sig=()=>JSON.stringify([state.days,state.songs,state.sheets,state.customSongs,state.streak,state.best,state.freezes,state.lastDate,state.start,(state.history||[]).length]);
+    if(f){if(f.truncated)throw new Error('progress file too large for the Gist API');const before=sig();try{mergeRemote(JSON.parse(f.content));}catch(e){}changed=sig()!==before;}
     save(false);
     await gistReq('PATCH','/gists/'+c.gistId,{files:{[SYNC_FILE]:{content:JSON.stringify(payload())}}});
     const cc=cfg();cc.lastSync=Date.now();cc.error=null;saveCfg(cc);status(statusText(),'ok-text');
-    const a=document.activeElement;if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))render();return true;
+    const a=document.activeElement;if(changed&&!Ls.running&&(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();return true;
   }catch(e){const cc=cfg();cc.error=e.message;saveCfg(cc);status(statusText(),'err-text');return false;}
   finally{syncing=false;}
 }
@@ -4164,7 +4182,8 @@ function pcSet(name){if(PCS[name])return PCS[name];const s=new Set();PLAN.chords
 function isSuperset(top,exp){const a=pcSet(top),b=pcSet(exp);if(top===exp||a.size>b.size+2)return false;for(const x of b)if(!a.has(x))return false;return a.size>b.size;}
 const NEIGH={};
 function neighborsOf(name,th){th=th||0.72;const k=name+'|'+th;if(NEIGH[k])return NEIGH[k];const a=chordTemplate(name);return NEIGH[k]=Object.keys(PLAN.chords).filter(c=>c!==name&&cosv(a.full,chordTemplate(c).full)>th);}
-function detectChordMag(mag,n,sr,names){let best=null;for(const cents of TUNE_TRY){const c=chromaFromMag(mag,n,sr,cents),r=rankChroma(c,names);if(!best||r[0].score>best.r[0].score+0.02)best={r,cents,chroma:c};}return best;}
+function tuneTry(){const t=(typeof tuningStatus==='function')?tuningStatus():{known:false};return (t.known&&!t.stale&&t.mean!==null&&Math.abs(t.mean)>=5&&Math.abs(t.mean)<=40)?[Math.round(t.mean),...TUNE_TRY]:TUNE_TRY;}
+function detectChordMag(mag,n,sr,names){let best=null;for(const cents of tuneTry()){const c=chromaFromMag(mag,n,sr,cents),r=rankChroma(c,names);if(!best||r[0].score>best.r[0].score+0.02)best={r,cents,chroma:c};}return best;}
 function detectChord(x,start,n,sr,names){const mag=new Float32Array(n/2);fftMag(x,start,n,mag);return detectChordMag(mag,n,sr,names);}
 function chordOverSpan(x,i0,i1,sr,names,n=16384){ // averages the spectrum of several windows (for a whole bar)
   const mag=new Float32Array(n/2),acc=new Float32Array(n/2);let cnt=0;
@@ -4318,14 +4337,14 @@ function render(){
   $('#dateLbl').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
   $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${state.tab===k}" data-tab="${k}">${l}</button>`).join('');
   if(state.tab!=='songs'||!state.songOpen)autoStop();
-  if(Cap.on||Ls.running){const keep=(Ls.where==='listen'&&state.tab==='listen')||(Ls.where==='today'&&state.tab==='today');if(!keep)listenStop();}
-  $('#view').innerHTML=state.tab==='plan'?planView():state.tab==='listen'?listenView():state.tab==='chords'?chordsView():state.tab==='songs'?songsView():state.tab==='progress'?progressView():todayView();
+  if(Cap.on||Ls.running){const keep=(Ls.where==='listen'&&state.tab==='listen')||(Ls.where==='today'&&state.tab==='today')||(Ls.where==='tune'&&state.tab==='tune');if(!keep)listenStop();}
+  $('#view').innerHTML=state.tab==='plan'?planView():state.tab==='listen'?listenView():state.tab==='tune'?tuneView():state.tab==='chords'?chordsView():state.tab==='songs'?songsView():state.tab==='progress'?progressView():todayView();
   updTimer();
   if(state.tab==='progress') fillOffline();
 }
 
 /* ---------- app and offline status ---------- */
-const BUILD='fbc04c6';
+const BUILD='fcb36ed';
 async function offlineReport(){
   const L=['Build: '+BUILD];
   const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
@@ -4371,7 +4390,7 @@ async function capStart(){
   Cap.on=true;Cap.t0=c.currentTime;return true;
 }
 function capStop(){try{if(Cap.node){Cap.node.disconnect();if(Cap.node.port)Cap.node.port.onmessage=null;if('onaudioprocess' in Cap.node)Cap.node.onaudioprocess=null;}if(Cap.src)Cap.src.disconnect();if(Cap.stream)Cap.stream.getTracks().forEach(tr=>tr.stop());}catch(e){}Cap.on=false;Cap.node=null;Cap.src=null;Cap.stream=null;}
-function listenStop(){Ls.tok=(Ls.tok||0)+1;Ls.running=false;Ls.cancel=true;clearInterval(Ls.timer);Ls.timer=null;if(Met.on){Met.stop();}Met.hi=false;capStop();const b=$('[data-go=ls-chord]');if(b)b.textContent='Start listening';const r=$('[data-go=ls-rhythm]');if(r)r.textContent='Start the check';}
+function listenStop(){Ls.tok=(Ls.tok||0)+1;Ls.running=false;Ls.cancel=true;Tn.on=false;Tn.checking=false;Tn.lock=null;Lv.on=false;Lc.on=false;clearInterval(Ls.timer);Ls.timer=null;if(Met.on){Met.stop();}Met.hi=false;capStop();const b=$('[data-go=ls-chord]');if(b)b.textContent='Start listening';const r=$('[data-go=ls-rhythm]');if(r)r.textContent='Start the check';}
 function noiseFloor(){const n=Math.min(Cap.w,Math.round(Cap.sr*0.7)),a=Math.round(Cap.sr*0.1);if(n-a<2048)return Cap.noise;let s=0;for(let i=a;i<n;i++)s+=Cap.buf[i]*Cap.buf[i];return Math.min(0.02,Math.sqrt(s/(n-a)));}
 function listenDefaults(){const i=dayInfo(curDay()),wk=i.wk;return {bpm:i.bpm,pat:(wk.s[0]||wk.k[0]||'S3'),prog:(wk.prog||uniq([...(wk.new||[]),...(wk.rev||[])]).slice(0,4)||[]).join(' '),chords:i.chords};}
 const BASIC=['Em','Am','E','A','D','C','G'];
@@ -4460,46 +4479,252 @@ function analyzeRun(x,sr,baseTime,cfg){
       const set=uniq([...names,...neighborsOf(exp)]),among=chordOverSpan(x,i0,i1,sr,set),v=verdictFromRank(among.r,exp);
       chords.push({expected:exp,heard:v.heard,ok:v.ok,note:v.note,score:v.score,closest:v.heard});}}
   return {r,chords};}
+const LAST_KEY='guitar_lastcheck_v1:';
+function lastSave(scope,html,note){try{if(!html){localStorage.removeItem(LAST_KEY+scope);}else{localStorage.setItem(LAST_KEY+scope,JSON.stringify({html,note:note||'',at:Date.now()}));}
+  const idx=JSON.parse(localStorage.getItem(LAST_KEY+'idx')||'[]').filter(s=>s!==scope);if(html)idx.push(scope);while(idx.length>5)localStorage.removeItem(LAST_KEY+idx.shift());localStorage.setItem(LAST_KEY+'idx',JSON.stringify(idx));}catch(e){}}
+function lastLoad(scope){try{return JSON.parse(localStorage.getItem(LAST_KEY+scope)||'null');}catch(e){return null;}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function segFrom(t0,t1){const a0=Math.max(0,Math.round(t0*Cap.sr-Cap.base)),a1=Math.min(Cap.w,Math.round(t1*Cap.sr-Cap.base));return {x:Cap.buf.slice(a0,a1),baseTime:(Cap.base+a0)/Cap.sr};}
 async function rhythmCore(cfg,say){
-  const tok=Ls.tok,{bpm,pid,bars,prog}=cfg,ok=await capStart();if(!ok)return {error:Cap.err};if(tok!==Ls.tok){capStop();return {cancelled:true};}
+  const tok=Ls.tok,{bpm,pid,prog}=cfg,bars=Math.max(1,Math.min(cfg.bars,Math.floor(105/(60/bpm*patBeats(pid)))-1)),ok=await capStart();if(!ok)return {error:Cap.err};if(tok!==Ls.tok){capStop();return {cancelled:true};}
   const c=audio(),slots=patSlots(pid),beats=patBeats(pid),barDur=60/bpm*beats,countIn=1,t0=c.currentTime+1.2,total=(countIn+bars)*barDur;
   Met.bpm=bpm;Met.beats=beats;Met.hi=true;if(Met.on)Met.stop();Met.start(t0);
-  clearInterval(Ls.timer);Ls.timer=setInterval(()=>{meterTick();const e=c.currentTime-t0;
+  const host=cfg.liveHost?$(cfg.liveHost):null,live=cfg.live!==false;if(live){liveOnInit();liveRhythmInit({bpm,pid,t0,countIn,bars,prog});if(host)host.innerHTML=liveBoxHTML(pid);}
+  clearInterval(Ls.timer);Ls.timer=setInterval(()=>{meterTick();if(live&&tok===Ls.tok)liveRhythmTick();const e=c.currentTime-t0;
     if(e<0)say('Get ready... the click starts in a moment.');else if(e<countIn*barDur)say('Count-in: listen to the click ('+(Math.floor(e/(60/bpm))+1)+')');
-    else if(e<total)say('Play now: bar '+Math.min(bars,Math.floor((e-countIn*barDur)/barDur)+1)+' of '+bars);},100);
+    else if(e<total)say('Play now: bar '+Math.min(bars,Math.floor((e-countIn*barDur)/barDur)+1)+' of '+bars);},60);
   while(tok===Ls.tok&&c.currentTime<t0+total+0.45)await sleep(80);
   if(tok!==Ls.tok)return {cancelled:true};
-  clearInterval(Ls.timer);Met.stop();Met.hi=false;say('Analysing...');await sleep(60);
+  clearInterval(Ls.timer);Met.stop();Met.hi=false;Lv.on=false;if(host)host.innerHTML='';say('Analysing...');await sleep(60);
   const s=segFrom(t0-0.3,t0+total+0.45),res=analyzeRun(s.x,Cap.sr,s.baseTime,{bpm,slots,beats,bars,countIn,t0,pid,prog});
   return {res,bpm,pid,bars};}
 async function listenRunRhythm(){
   if(Ls.running&&Ls.mode==='rhythm'){listenStop();render();return;}
-  listenStop();Ls.cancel=false;Ls.where='listen';const tok=Ls.tok,out=$('#rhOut');
+  listenStop();Ls.cancel=false;Ls.where='listen';Ls.rhHtml='';lastSave('listen','');const tok=Ls.tok,out=$('#rhOut');
   const bpm=Math.max(40,Math.min(160,+$('#rhBpm').value||60)),pid=$('#rhPat').value,bars=+$('#rhBars').value||4,prog=($('#rhProg').value||'').split(/[\s,–-]+/).filter(c=>PLAN.chords[c]);
   Ls.running=true;Ls.mode='rhythm';$('[data-go=ls-rhythm]').textContent='Cancel';out.innerHTML='';
-  const R=await rhythmCore({bpm,pid,bars,prog},s=>{const e=$('#rhStatus');if(e)e.textContent=s;});
+  const R=await rhythmCore({bpm,pid,bars,prog,liveHost:'#rhLive'},s=>{const e=$('#rhStatus');if(e)e.textContent=s;});
   if(R.cancelled||tok!==Ls.tok)return;
   Ls.running=false;capStop();const btn=$('[data-go=ls-rhythm]');if(btn)btn.textContent='Start the check';const st=$('#rhStatus');
   if(R.error){if($('#rhOut'))$('#rhOut').innerHTML=`<p class="err-text">${esc(R.error)}</p>`;if(st)st.textContent='';return;}
   Ls.res={res:R.res,bpm,pid,bars};if(st)st.textContent='Done.';
-  if($('#rhOut'))$('#rhOut').innerHTML=rhythmResultHTML(R.res.r,R.res.chords)+(R.res.r.ok?'<div class="row" style="margin-top:12px"><button class="btn" data-go="ls-note">Add result to today\'s notes</button><button class="btn ghost" data-go="ls-rhythm">Try again</button></div>':'');
+  const L=R.res.r,html=rhythmResultHTML(L,R.res.chords)+(L.ok?'<div class="row" style="margin-top:12px"><button class="btn" data-go="ls-note">Add result to today\'s notes</button><button class="btn ghost" data-go="ls-rhythm">Try again</button></div>':'');
+  Ls.rhHtml=html;lastSave('listen',html,L.ok?`Listen check ${pid} at ${bpm} BPM: tempo ${L.tempo.toFixed(1)}, steadiness ±${Math.round(L.sigma*1000)} ms, strums ${L.hits}/${L.expected}.`:'');
+  if($('#rhOut'))$('#rhOut').innerHTML=html;
 }
+
+
+/* ---------- tuner ---------- */
+const TUNINGS={std:{name:'Standard (E A D G B e)',notes:['E','A','D','G','B','e'],f:[82.41,110.00,146.83,196.00,246.94,329.63]},
+ drop:{name:'Drop D (D A D G B e)',notes:['D','A','D','G','B','e'],f:[73.42,110.00,146.83,196.00,246.94,329.63]},
+ half:{name:'Half step down (Eb Ab Db Gb Bb eb)',notes:['Eb','Ab','Db','Gb','Bb','eb'],f:[77.78,103.83,138.59,185.00,233.08,311.13]}};
+const Tn={on:false,lock:null,tuning:'std',hist:[],cur:null,quiet:0,noise:0.004,noiseSet:false,inTune:0,checking:false,reads:[],checkIdx:0};
+try{const sv=localStorage.getItem('guitar_tuningsel_v1');if(sv&&TUNINGS[sv])Tn.tuning=sv;}catch(e){}
+function yinPitch(x,start,sr,fmin,fmax){
+  const W=4096,half=W>>1,tauMax=Math.min(half-2,Math.floor(sr/fmin)),tauMin=Math.max(2,Math.floor(sr/fmax));if(start<0||start+W>x.length)return null;
+  const d=new Float32Array(tauMax+2);for(let tau=1;tau<=tauMax+1;tau++){let s=0;for(let j=0;j<half;j++){const v=x[start+j]-x[start+j+tau];s+=v*v;}d[tau]=s;}
+  const c=new Float32Array(tauMax+2);c[0]=1;let run=0;for(let tau=1;tau<=tauMax+1;tau++){run+=d[tau];c[tau]=run>0?d[tau]*tau/run:1;}
+  let tau=-1;for(let q=tauMin;q<=tauMax;q++){if(c[q]<0.15){while(q+1<=tauMax&&c[q+1]<c[q])q++;tau=q;break;}}
+  if(tau<0){let m=1,mi=-1;for(let q=tauMin;q<=tauMax;q++)if(c[q]<m){m=c[q];mi=q;}if(m>0.3)return null;tau=mi;}
+  const a=c[tau-1],b=c[tau],g=c[tau+1],den=a-2*b+g,tau2=den!==0?tau+0.5*(a-g)/den:tau;
+  return {f:sr/tau2,conf:1-c[tau]};}
+function tunerEstimate(x,end,sr,freqs,lock){
+  const r=yinPitch(x,end-4096,sr,60,460);if(!r||r.conf<0.75)return null;
+  const best=(m)=>{let b=null;const f=r.f*m;freqs.forEach((tf,i)=>{if(lock!==null&&lock!==undefined&&i!==lock)return;const c=1200*Math.log2(f/tf);if(Math.abs(c)<650&&(!b||Math.abs(c)<Math.abs(b.cents)))b={i,cents:c,f};});return b;};
+  let b=best(1);for(const m of [0.5,2]){const a=best(m);if(a&&(!b||Math.abs(a.cents)+40<Math.abs(b.cents)))b=a;}
+  return b?{i:b.i,cents:b.cents,f:b.f,conf:r.conf}:null;}
+function tuneSave(o){try{localStorage.setItem('guitar_tuning_v1',JSON.stringify(o));}catch(e){}}
+function tuneLoad(){try{return JSON.parse(localStorage.getItem('guitar_tuning_v1')||'null');}catch(e){return null;}}
+function tuningStatus(){
+  const s=tuneLoad();if(!s||!Array.isArray(s.cents))return {known:false};
+  const names=(TUNINGS[s.tuning]||TUNINGS.std).notes,ageMin=(Date.now()-s.at)/60000,vals=s.cents.filter(c=>c!==null),
+    bad=s.cents.map((c,i)=>({i,c,name:names[i]})).filter(x=>x.c!==null&&Math.abs(x.c)>12);
+  return {known:true,ageMin,stale:ageMin>120,bad,tuning:s.tuning,mean:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,maxAbs:vals.length?Math.max(...vals.map(Math.abs)):0,notHeard:s.cents.filter(c=>c===null).length};}
+function tuningBrief(){const t=tuningStatus();return t.known?{ok:!t.bad.length&&!t.notHeard,bad:t.bad.map(b=>b.name+(b.c>0?' +':' ')+b.c),min:Math.round(t.ageMin)}:null;}
+function tuningPillHTML(hideBtn){
+  const t=tuningStatus();let cls='',txt;
+  if(!t.known)txt='Tuning not checked yet';
+  else if(t.stale)txt='Tuning last checked '+(t.ageMin>=180?Math.round(t.ageMin/60)+' h':Math.round(t.ageMin)+' min')+' ago: check again';
+  else if(t.bad.length){cls='b-warn';txt='Tuning: '+t.bad.map(b=>b.name+' '+(b.c>0?'+':'')+b.c+' c').join(', ')+' ('+Math.round(t.ageMin)+' min ago): retune';}
+  else{cls='b-done';txt='Tuning ✓ within ±'+Math.max(5,Math.round(t.maxAbs))+' cents ('+Math.round(t.ageMin)+' min ago)';}
+  if(t.known&&t.tuning!=='std')txt+=' · '+TUNINGS[t.tuning].name.split(' (')[0]+' (chord checks assume standard)';
+  return `<div class="row" style="gap:8px;align-items:center;margin:6px 0"><span class="badge ${cls}" id="tunePill">${esc(txt)}</span>${hideBtn?'':'<button class="btn ghost" data-tab="tune">Tune guitar</button>'}</div>`;}
+function tnShow(cur){
+  const note=$('#tnNote');if(!note)return;const T=TUNINGS[Tn.tuning],mark=$('#tnMark'),msg=$('#tnMsg'),hz=$('#tnHz');
+  if(!cur){note.textContent='–';hz.textContent='';mark.style.left='50%';msg.textContent=Tn.on?'Pluck a string and let it ring':'';msg.className='small muted';return;}
+  const c=Math.round(cur.cents),ab=Math.abs(c);note.textContent=T.notes[cur.i];
+  if(Tn.lock!==null&&ab>150){hz.textContent=`locked to ${T.notes[cur.i]} (string ${6-cur.i})`;mark.style.left='50%';msg.textContent=`That does not sound like the ${T.notes[cur.i]} string. Pluck it, or press Auto.`;msg.className='small muted';return;}hz.textContent=`string ${6-cur.i} · ${cur.f.toFixed(1)} Hz · target ${T.f[cur.i].toFixed(1)} Hz`;
+  mark.style.left=(50+Math.max(-50,Math.min(50,cur.cents)))+'%';
+  if(ab<=5){msg.textContent='In tune ✓';msg.className='ok-text';}else if(c<0){msg.textContent=`${ab} cents flat: tighten the string (turn the peg to raise the pitch)`;msg.className=ab>20?'err-text':'';}else{msg.textContent=`${ab} cents sharp: loosen the string (turn the peg to lower the pitch)`;msg.className=ab>20?'err-text':'';}}
+function tunerTick(){
+  if(!Tn.on||!Cap.on||!Cap.buf)return;const end=Cap.w;if(end<6144)return;
+  if(!Tn.noiseSet&&end>Cap.sr*0.8){Tn.noiseSet=true;Tn.noise=noiseFloor();}
+  let s=0;for(let i=end-4096;i<end;i++)s+=Cap.buf[i]*Cap.buf[i];const rms=Math.sqrt(s/4096),thr=Math.max(0.006,Tn.noise*3);
+  if(rms<thr){Tn.quiet++;if(Tn.quiet>8){Tn.hist=[];Tn.cur=null;Tn.inTune=0;tnShow(null);}return;}Tn.quiet=0;
+  const est=tunerEstimate(Cap.buf,end,Cap.sr,TUNINGS[Tn.tuning].f,Tn.lock);if(!est)return;
+  Tn.hist.push(est);if(Tn.hist.length>6)Tn.hist.shift();
+  const votes={};Tn.hist.forEach(h=>{votes[h.i]=(votes[h.i]||0)+1;});const win=+Object.keys(votes).sort((a,b)=>votes[b]-votes[a])[0],cs=Tn.hist.filter(h=>h.i===win).map(h=>h.cents).sort((a,b)=>a-b),med=cs[cs.length>>1];
+  Tn.cur={i:win,cents:med,f:est.f};Tn.inTune=Math.abs(med)<=5?Tn.inTune+1:0;
+  if(Tn.checking&&win===Tn.checkIdx&&Math.abs(est.cents)<=100)Tn.reads.push({cents:est.cents,at:Date.now()});
+  tnShow(Tn.cur);}
+async function tunerBegin(){Tn.hist=[];Tn.cur=null;Tn.quiet=0;Tn.noiseSet=false;Tn.inTune=0;const ok=await capStart();if(!ok)return false;Tn.on=true;clearInterval(Ls.timer);Ls.timer=setInterval(()=>{meterTick();tunerTick();},100);return true;}
+async function tunerToggle(){
+  if(Ls.running&&Ls.mode==='tuner'){listenStop();render();return;}
+  listenStop();Ls.cancel=false;Ls.where='tune';Ls.running=true;Ls.mode='tuner';const tok=Ls.tok;
+  const ok=await tunerBegin();if(!ok){Ls.running=false;const m=$('#tnMsg');if(m){m.textContent=Cap.err;m.className='err-text';}return;}
+  if(tok!==Ls.tok){capStop();return;}
+  const b=$('[data-go=tn-start]');if(b)b.textContent='Stop tuner';tnShow(null);}
+async function tuneCheckRun(){
+  if(Ls.running&&Ls.mode==='tune-check'){listenStop();render();return;}
+  listenStop();Ls.cancel=false;Ls.where='tune';Ls.running=true;Ls.mode='tune-check';const tok=Ls.tok;
+  const ok=await tunerBegin();if(!ok){Ls.running=false;const m=$('#tnMsg');if(m){m.textContent=Cap.err;m.className='err-text';}return;}
+  if(tok!==Ls.tok){capStop();return;}
+  Tn.checking=true;const T=TUNINGS[Tn.tuning],res=[null,null,null,null,null,null],out=()=>$('#tnCheck'),say=s=>{const e=$('#tnMsg');if(e){e.textContent=s;e.className='small';}};
+  lastSave('tune','');
+  const draw=()=>{const o=out();if(o)o.innerHTML=`<table style="border-collapse:collapse;font-family:var(--mono)">${T.notes.map((n,i)=>`<tr><td style="padding:2px 10px 2px 0">${n} (${6-i})</td><td>${i===Tn.checkIdx&&Tn.checking&&res[i]===null?'listening...':res[i]===null?(i<Tn.checkIdx?'not heard':'-'):(Math.abs(res[i])<=5?'✓ ':'')+(res[i]>0?'+':'')+Math.round(res[i])+' cents'}</td></tr>`).join('')}</table>`;};
+  for(let i=0;i<6;i++){
+    if(tok!==Ls.tok)return;Tn.lock=i;Tn.checkIdx=i;Tn.reads=[];Tn.hist=[];draw();say(`Pluck the ${T.notes[i]} string (string ${6-i}) and let it ring (${i+1} of 6)`);
+    const t0=Date.now();let got=null;
+    while(tok===Ls.tok&&Date.now()-t0<15000){await sleep(120);const rs=Tn.reads.filter(r=>Date.now()-r.at<1600);if(rs.length>=6){const cs=rs.map(r=>r.cents).sort((a,b)=>a-b);if(cs[cs.length-1]-cs[0]<=14){got=cs[cs.length>>1];break;}}}
+    if(tok!==Ls.tok)return;res[i]=got;draw();await sleep(350);}
+  if(tok!==Ls.tok)return;
+  const cents=res.map(c=>c===null?null:Math.round(c));tuneSave({at:Date.now(),tuning:Tn.tuning,cents});
+  Tn.checking=false;Tn.lock=null;Ls.running=false;capStop();Tn.on=false;
+  const bad=cents.map((c,i)=>({c,n:T.notes[i]})).filter(x=>x.c!==null&&Math.abs(x.c)>12),miss=cents.filter(c=>c===null).length;
+  let h=(out()?out().innerHTML:'');h+=bad.length?`<p class="err-text" style="margin-top:8px">${bad.map(b=>`${b.n} is ${Math.abs(b.c)} cents ${b.c<0?'flat (tighten)':'sharp (loosen)'}`).join('; ')}. Retune those strings, then check again.</p>`:(miss?`<p class="muted" style="margin-top:8px">${miss} string(s) were not heard, or are more than a semitone out of tune. Tune those roughly with the live tuner, then check again.</p>`:'<p class="ok-text" style="margin-top:8px">All strings are in tune. Nice.</p>');
+  if(out())out().innerHTML=h;lastSave('tune',h);say('Done. Your tuning status is saved for your practice feedback.');
+  const pill=$('#tunePill');if(pill){const p2=document.createElement('div');p2.innerHTML=tuningPillHTML();pill.closest('.row').replaceWith(p2.firstChild);}
+  const b=$('[data-go=tn-check]');if(b)b.textContent='Check all strings';const b2=$('[data-go=tn-start]');if(b2)b2.textContent='Start tuner';}
+function tuneView(){
+  const T=TUNINGS[Tn.tuning],saved=(lastLoad('tune')||{}).html||'';
+  return `<div class="card"><h2>Guitar tuner</h2><p class="small muted">Pluck one string at a time and let it ring. The tuner finds which string it is, shows how many cents sharp or flat, and says which way to turn the peg. Audio is analysed on this device only. Use a quiet room, and the phone about 20 to 40 cm from the guitar.</p>
+   ${tuningPillHTML(true)}
+   <div class="row"><label class="small muted">Tuning <select id="tnTuning">${Object.keys(TUNINGS).map(k=>`<option value="${k}" ${Tn.tuning===k?'selected':''}>${esc(TUNINGS[k].name)}</option>`).join('')}</select></label></div>
+   <div class="row" style="align-items:center;gap:10px;margin-top:8px"><div style="flex:1;height:10px;background:var(--surface2);border-radius:5px;overflow:hidden"><div id="lvlBar" style="height:100%;width:0;background:var(--green)"></div></div><span id="lvlTxt" class="small muted">Microphone off</span></div>
+   <div class="tnnote" id="tnNote">–</div><div class="small muted" style="text-align:center;min-height:20px" id="tnHz"></div>
+   <div class="gauge"><b></b><i id="tnMark"></i></div><div class="row between small muted"><span>flat</span><span>in tune</span><span>sharp</span></div>
+   <div id="tnMsg" class="small muted" style="text-align:center;min-height:22px;margin:6px 0"></div>
+   <div class="row" style="justify-content:center"><button class="btn" data-go="tn-start">${Ls.running&&Ls.mode==='tuner'?'Stop tuner':'Start tuner'}</button><button class="btn ghost" data-go="tn-check">Check all strings</button></div>
+   <h2>Lock to one string, hear the reference</h2><p class="small muted">Locking helps when a string is very out of tune. Tap ♪ to hear the target pitch.</p>
+   <div class="row">${T.notes.map((n,i)=>`<span class="row" style="gap:2px"><button class="btn ${Tn.lock===i?'':'ghost'}" data-tn-lock="${i}">${n} (${6-i})</button><button class="btn ghost" data-tn-ref="${i}" aria-label="Hear ${n}">♪</button></span>`).join('')}<button class="btn ghost" data-tn-lock="-1">Auto</button></div>
+   <div id="tnCheck" style="margin-top:12px">${saved}</div></div>`;}
+
+
+/* ---------- live practice engine (approximate, instant feedback while you play) ---------- */
+let LiveOn=null;
+const Lv={on:false},Lc={on:false};
+function liveOnInit(){
+  const sr=Cap.sr,N=1024,H=256,df=sr/N,k0=Math.max(2,Math.ceil(80/df)),k1=Math.min(N/2-3,Math.floor(2200/df)),K=k1-k0+3;
+  LiveOn={sr,N,H,k0,K,start:Cap.w,next:Cap.w,mag:new Float32Array(N/2),cur:new Float32Array(K),ring:Array.from({length:8},()=>new Float32Array(K)),mags:[],flux:[],fl:null,thr:0.6,frames:0,lastT:-9,minGap:0.1};}
+function liveFloor(){
+  const L=LiveOn,n=L.mags.length;if(n<24)return;const col=new Float32Array(n),fl=new Float32Array(L.K);
+  for(let j=0;j<L.K;j++){for(let q=0;q<n;q++)col[q]=L.mags[q][j];fl[j]=Float32Array.from(col).sort()[Math.floor(n*0.25)]*3+1e-7;}
+  L.fl=fl;const f=L.flux.slice(-n).filter(v=>v>=0).sort((a,b)=>a-b),med=f[f.length>>1]||0,mad=f.map(v=>Math.abs(v-med)).sort((a,b)=>a-b)[f.length>>1]||0;L.thr=Math.max(0.55,med+5*mad);}
+function liveOnStep(){ // new strums since the last call, about 40 ms after they happen
+  const L=LiveOn,out=[];if(!L||!Cap.buf)return out;
+  while(L.next+L.N<=Cap.w){
+    fftMag(Cap.buf,L.next,L.N,L.mag);const raw=new Float32Array(L.K);for(let j=0;j<L.K;j++)raw[j]=L.mag[L.k0-1+j];
+    L.mags.push(raw);if(L.mags.length>1030)L.mags.shift();
+    if(!L.fl&&L.mags.length>=12){const fl=new Float32Array(L.K);for(let j=0;j<L.K;j++){let s=0;for(const m of L.mags)s+=m[j];fl[j]=3*s/L.mags.length+1e-7;}L.fl=fl;}
+    let f=0;
+    if(L.fl){for(let j=0;j<L.K;j++)L.cur[j]=Math.log(1+raw[j]/L.fl[j]);
+      if(L.frames>=8){for(let j=1;j<L.K-1;j++){let pm=0;for(let q=0;q<8;q++){const r=L.ring[q],v=Math.max(r[j-1],r[j],r[j+1]);if(v>pm)pm=v;}const d=L.cur[j]-pm;if(d>0)f+=d;}}
+      L.ring[L.frames%8].set(L.cur);}
+    L.flux.push(f);if(L.flux.length>1030)L.flux.shift();L.frames++;L.next+=L.H;
+    if(L.frames%172===0)liveFloor();
+    const n=L.flux.length;
+    if(n>=8&&L.frames>14){const c=n-4,v=L.flux[c];
+      if(v>L.thr&&v>L.flux[c-1]&&v>=L.flux[c-2]&&v>=L.flux[c-3]&&v>=L.flux[c+1]&&v>=L.flux[c+2]&&v>=L.flux[c+3]){
+        const startIdx=L.start+(L.frames-4)*L.H,time=(Cap.base+startIdx+0.15*L.N)/L.sr;
+        const gap=time-L.lastT;
+        if(gap<L.minGap&&!(gap>=0.06&&v>=2*(L.lastV||0))){const lo=out.length?out[out.length-1]:null;if(lo&&v>lo.v)lo.v=v;}
+        else{L.lastT=time;L.lastV=v;out.push({t:time,v,strong:v>=2*L.thr});}}}}
+  return out;}
+/* ----- live rhythm ----- */
+function liveRhythmInit(cfg){
+  const beats=patBeats(cfg.pid),slots=patSlots(cfg.pid),S=slots.length,barDur=60/cfg.bpm*beats,slotDur=barDur/S,start=cfg.t0+cfg.countIn*barDur;
+  Object.assign(Lv,{on:true,cfg,slots,S,barDur,slotDur,start,maxG:cfg.bars*S,phi:0,state:{},extras:{},hits:0,extraN:0,judged:[],onsets:[],unm:[],last:null,nextCheck:0,chordB:0,chords:[],prog:cfg.prog||[],lat:[]});}
+function liveOnset(o,nowCap){
+  const L=Lv,nz=LiveOn.thr,tol=Math.min(0.45*L.slotDur,0.13),cap=Math.min(0.18,0.5*L.slotDur);
+  const gAny=Math.round((o.t-L.start)/L.slotDur),residAny=o.t-(L.start+gAny*L.slotDur),g=Math.round((o.t-L.phi-L.start)/L.slotDur);
+  if(g<0||g>=L.maxG){if(gAny>=-1&&gAny<L.maxG&&o.v>=2*nz&&Math.abs(residAny)<=cap)L.unm.push(residAny);return;}
+  const b=Math.floor(g/L.S),s=g%L.S,sym=L.slots[s],key=b+':'+s,slotT=L.start+g*L.slotDur,e=o.t-(slotT+L.phi),need=sym==='U'?1.25:(sym==='D'||sym==='X')?2:1.2;
+  if(sym!=='-'&&!L.state[key]&&Math.abs(e)<=tol&&o.v>=(L.hits===0?Math.max(need,2.5):need)*nz){
+    let shown=e;if(L.hits===0){L.phi=e;shown=0;}else L.phi+=0.4*e;   // the first strum calibrates for your phone's audio delay
+    L.state[key]={status:'hit',err:shown,t:o.t,slotT};L.hits++;L.judged.push({hit:true,err:shown,t:o.t,slotT});L.last={type:'hit',err:shown,at:Date.now(),b,s};L.unm=[];return;}
+  if(o.v>=2*nz){(L.extras[b]=L.extras[b]||{})[s]=true;L.extraN++;L.last={type:'extra',at:Date.now(),b,s};
+    if(L.hits<2&&Math.abs(residAny)<=cap){L.unm.push(residAny);if(L.unm.length>=3){const a=L.unm.slice().sort((x,y)=>x-y);L.phi=a[a.length>>1];L.unm=[];}}}}
+function liveChordsBar(nowCap){
+  const L=Lv;if(!L.prog.length)return;
+  while(L.chordB<L.cfg.bars){const bs=L.start+L.chordB*L.barDur+L.phi;if(nowCap<bs+0.62*L.barDur)break;
+    const exp=L.prog[L.chordB%L.prog.length],hasStrum=Object.keys(L.state).some(k=>k.startsWith(L.chordB+':')&&L.state[k].status==='hit');
+    if(!hasStrum){L.chords[L.chordB]={expected:exp,none:true};}
+    else{const i0=Math.round((bs+0.2*L.barDur)*Cap.sr-Cap.base),i1=Math.round((bs+0.6*L.barDur)*Cap.sr-Cap.base);
+      if(i0>=0&&i1<=Cap.w){const set=uniq([...L.prog,...neighborsOf(exp)]),v=verdictFromRank(chordOverSpan(Cap.buf,i0,i1,Cap.sr,set).r,exp);L.chords[L.chordB]={expected:exp,ok:v.ok,heard:v.heard,note:v.note};}else L.chords[L.chordB]={expected:exp,none:true};}
+    L.chordB++;}}
+function liveRhythmTick(){
+  const L=Lv;if(!L.on||!Cap.on)return;const nowCap=(Cap.base+Cap.w)/Cap.sr,tol=Math.min(0.45*L.slotDur,0.13);
+  liveOnStep().forEach(o=>{L.lat.push(nowCap-o.t);L.onsets.push(o);liveOnset(o,nowCap);});
+  while(L.nextCheck<L.maxG){const g=L.nextCheck,slotT=L.start+g*L.slotDur+L.phi;if(slotT+tol+0.1>nowCap)break;const s=g%L.S,b=Math.floor(g/L.S);
+    if(L.slots[s]!=='-'&&!L.state[b+':'+s]&&nowCap>L.start+0.5*L.slotDur){L.state[b+':'+s]={status:'miss'};L.judged.push({hit:false,g});L.last={type:'miss',at:Date.now(),b,s};}L.nextCheck++;}
+  liveChordsBar(nowCap);liveRhythmRender();}
+const SYMS={D:'↓',U:'↑',X:'✕','-':'·'};
+function liveBoxHTML(pid){
+  const p=PLAN.strum[pid]||PLAN.pick[pid]||PLAN.strum.S3,isPick=!!PLAN.pick[pid];
+  return `<div class="live"><div class="row between small muted"><span id="lvBar">Count-in</span><span>Live feedback (approximate)</span></div><div class="livebig" id="lvBig">Get ready</div>
+   <div class="slots" id="lvSlots">${p.slots.map((x,i)=>`<div class="slot${x==='-'?' skip':''}"><span class="cnt">${esc(p.counts[i])}</span><span class="sym">${isPick?esc(x==='-'?'·':x):(SYMS[x]||esc(x))}</span><span class="ex"></span></div>`).join('')}</div>
+   <div class="small muted" id="lvStats" style="text-align:center;min-height:20px"></div><div class="row" id="lvChords" style="justify-content:center;margin-top:6px"></div></div>`;}
+function liveRhythmRender(){
+  const L=Lv,box=$('#lvSlots');if(!box)return;const now=audio().currentTime,rel=now-L.start,counting=rel<0,
+    gNow=Math.floor(rel/L.slotDur),bCur=counting?0:Math.min(L.cfg.bars-1,Math.max(0,Math.floor(gNow/L.S))),sCur=counting?-1:((gNow%L.S)+L.S)%L.S;
+  for(let s=0;s<L.S;s++){const el=box.children[s];if(!el)continue;const st=L.state[bCur+':'+s];let cls='slot'+(L.slots[s]==='-'?' skip':'');
+    if(s===sCur&&gNow<L.maxG)cls+=' cur';if(st){if(st.status==='hit'){const a=Math.abs(st.err);cls+=a<=0.035?' g':a<=0.075?' a':' r';}else cls+=' miss';}
+    el.className=cls;const ex=el.querySelector('.ex');if(ex)ex.style.display=(L.extras[bCur]&&L.extras[bCur][s])?'block':'none';}
+  const barEl=$('#lvBar');if(barEl)barEl.textContent=counting?'Count-in: listen to the click':(gNow>=L.maxG?'Finishing...':`Bar ${bCur+1} of ${L.cfg.bars}`);
+  const big=$('#lvBig');
+  if(big){let txt,col='var(--text)';const lt=L.last;
+    if(counting){txt='Count-in...';col='var(--muted)';}
+    else if(lt&&Date.now()-lt.at<1800){
+      if(lt.type==='hit'){const e=lt.err,ms=Math.round(e*1000),a=Math.abs(e);if(a<=0.035){txt=`On time ${ms>0?'+':''}${ms} ms`;col='var(--green)';}else if(a<=0.075){txt=ms>0?`Late +${ms} ms`:`Early ${ms} ms`;col='var(--accent)';}else{txt=ms>0?`Too late +${ms} ms`:`Too early ${ms} ms`;col='var(--red)';}}
+      else if(lt.type==='miss'){txt='Missed ✕';col='var(--red)';}else{txt='Extra sound';col='var(--accent)';}}
+    else{txt='Play along';col='var(--muted)';}
+    big.textContent=txt;big.style.color=col;}
+  const stats=$('#lvStats');
+  if(stats){const j=L.judged.slice(-16),hits=j.filter(x=>x.hit);let line='';
+    if(j.length>=3){const on=hits.filter(x=>Math.abs(x.err)<=0.04).length,mean=hits.length?hits.reduce((a,x)=>a+x.err,0)/hits.length:0;line=`Last ${j.length} strums: ${Math.round(100*on/j.length)}% on time · ${hits.length}/${j.length} found`;
+      if(hits.length>=4)line+=` · average ${mean>=0?'+':''}${Math.round(mean*1000)} ms`;
+      if(hits.length>=6){const mx=hits.reduce((a,x)=>a+x.slotT,0)/hits.length,my=hits.reduce((a,x)=>a+x.t,0)/hits.length;let sxy=0,sxx=0;hits.forEach(x=>{sxy+=(x.slotT-mx)*(x.t-my);sxx+=(x.slotT-mx)*(x.slotT-mx);});const sl=sxy/(sxx||1);if(sxx>0){const tempo=L.cfg.bpm/sl;line+=` · tempo ${tempo.toFixed(1)}`;if(sl<0.97)line+=' (rushing)';else if(sl>1.03)line+=' (dragging)';}}
+      if(L.extraN>0)line+=` · ${L.extraN} extra`;}
+    else line='Strum along with the click. Your first strum sets your timing.';stats.textContent=line;}
+  const ch=$('#lvChords');if(ch&&L.chords.length)ch.innerHTML=L.chords.map((c,i)=>`<div class="chord" style="width:92px"><div class="small muted">bar ${i+1}</div><b>${esc(c.expected)}</b><div class="${c.none?'muted':c.ok?'ok-text':'err-text'} small">${c.none?'no strum':c.ok?'✓'+(c.note?' (extra note)':''):'✗ heard '+esc(c.heard)}</div></div>`).join('');}
+/* ----- live chord feedback (Learn and Switch days) ----- */
+function liveChordInit(names,mode,A,B){liveOnInit();Object.assign(Lc,{on:true,names,mode,A,B,target:null,pend:[],last:null,changes:0,prevLab:null,labeled:0,strums:0,startT:(Cap.base+Cap.w)/Cap.sr});}
+function liveChordBoxHTML(){return `<div class="live"><div class="livebig" id="lcBig">Strum a chord</div><div class="small muted" id="lcInfo" style="text-align:center;min-height:20px"></div></div>`;}
+function liveChordTick(){
+  if(!Lc.on||!Cap.on)return;const nowCap=(Cap.base+Cap.w)/Cap.sr;liveOnStep().forEach(o=>Lc.pend.push(o));
+  while(Lc.pend.length&&nowCap>=Lc.pend[0].t+0.30){const o=Lc.pend.shift(),s0=Math.round((o.t+0.05)*Cap.sr-Cap.base),n=8192;if(s0<0||s0+n>Cap.w)continue;
+    const r=detectChord(Cap.buf,s0,n,Cap.sr,Lc.names).r,top=r[0];Lc.strums++;
+    if(Lc.mode==='target'&&Lc.target){const v=verdictFromRank(r,Lc.target,0.68);Lc.last={name:v.ok?Lc.target:top.name,ok:v.ok,at:Date.now()};}
+    else if(Lc.mode==='ab'){const sA=(r.find(q=>q.name===Lc.A)||{score:0}).score,sB=(r.find(q=>q.name===Lc.B)||{score:0}).score,m=Math.max(sA,sB),which=sA>=sB?Lc.A:Lc.B,good=m>0.68&&(m>=top.score-0.045||isSuperset(top.name,which));
+      if(good){Lc.labeled++;if(Lc.prevLab&&Lc.prevLab!==which)Lc.changes++;Lc.prevLab=which;Lc.last={name:which,ok:true,at:Date.now()};}else{Lc.prevLab=null;Lc.last={name:top.name,ok:false,at:Date.now()};}}
+    else Lc.last={name:top.name,ok:null,at:Date.now()};}
+  const big=$('#lcBig'),info=$('#lcInfo');if(!big)return;const l=Lc.last;
+  if(l&&Date.now()-l.at<3500){big.textContent=l.name+(l.ok===true?' ✓':l.ok===false?' ✗':'');big.style.color=l.ok===true?'var(--green)':l.ok===false?'var(--red)':'var(--text)';}else{big.textContent=Lc.target?'Play '+Lc.target:'Strum a chord';big.style.color='var(--muted)';}
+  if(info){if(Lc.mode==='ab'){const el=Math.max(1,nowCap-Lc.startT);info.textContent=`Clean changes: ${Lc.changes} (${(Lc.changes*60/el).toFixed(0)} a minute) · now play ${Lc.prevLab===Lc.A?Lc.B:Lc.A}`;}else if(Lc.target)info.textContent='Target: '+Lc.target+' · let it ring after you strum';}}
 
 /* ---------- listening inside the daily lesson ---------- */
 const STRN=['low E','A','D','G','B','high e'];
 const goalFor=wk=>wk.p===1?15:wk.p===2?25:30;
-function saveEntry(n,e){const r=rec(n);r.listen=(r.listen||[]).concat([e]).slice(-6);touch(n);save();}
+function saveEntry(n,e){e.tune=tuningBrief();const r=rec(n);r.listen=(r.listen||[]).concat([e]).slice(-6);touch(n);save();}
 async function changesRun(A,B,say){
   const tok=Ls.tok,ok=await capStart();if(!ok)return {error:Cap.err};if(tok!==Ls.tok){capStop();return {cancelled:true};}const c=audio(),dur=30;
   for(let k=3;k>=1&&tok===Ls.tok;k--){say('Get ready... '+k);beep();await sleep(950);}
   if(tok!==Ls.tok)return {cancelled:true};
-  const t0=c.currentTime;beep();clearInterval(Ls.timer);
-  Ls.timer=setInterval(()=>{meterTick();say('Play now: change between '+A+' and '+B+' as cleanly as you can ('+Math.max(0,Math.ceil(dur-(c.currentTime-t0)))+' s left)');},200);
+  const t0=c.currentTime;beep();clearInterval(Ls.timer);const host=$('#tdLive');liveChordInit(uniq([A,B,...neighborsOf(A),...neighborsOf(B)]),'ab',A,B);if(host)host.innerHTML=liveChordBoxHTML();
+  Ls.timer=setInterval(()=>{meterTick();if(tok===Ls.tok)liveChordTick();say('Play now: change between '+A+' and '+B+' as cleanly as you can ('+Math.max(0,Math.ceil(dur-(c.currentTime-t0)))+' s left)');},60);
   while(tok===Ls.tok&&c.currentTime<t0+dur)await sleep(100);
   clearInterval(Ls.timer);if(tok!==Ls.tok)return {cancelled:true};
-  beep();say('Analysing...');await sleep(80);
+  beep();Lc.on=false;{const h=$('#tdLive');if(h)h.innerHTML='';}say('Analysing...');await sleep(80);
   const s=segFrom(t0+0.5,t0+dur-0.05),res=analyzeChanges(s.x,Cap.sr,A,B),span=dur-0.55;
   return {entry:{k:'changes',at:Date.now(),A,B,dur:span,changes:res.changes,strums:res.strums,labeled:res.labeled,perMin:+(res.changes*60/span).toFixed(1)}};}
 async function shapeRun(names,say,show){
@@ -4507,9 +4732,11 @@ async function shapeRun(names,say,show){
   for(const nm of names){
     for(let k=2;k>=1&&tok===Ls.tok;k--){say('Next: '+nm+' ... '+k);await sleep(800);}
     if(tok!==Ls.tok)return {cancelled:true};
-    const t0=c.currentTime;beep();clearInterval(Ls.timer);Ls.timer=setInterval(meterTick,150);
+    const t0=c.currentTime;beep();clearInterval(Ls.timer);
+    {const host=$('#tdLive');liveChordInit(uniq([nm,...BASIC,...neighborsOf(nm)]),'target');Lc.target=nm;if(host)host.innerHTML=liveChordBoxHTML();}
+    Ls.timer=setInterval(()=>{meterTick();if(tok===Ls.tok)liveChordTick();},60);
     say('Play '+nm+' once and let it ring...');while(tok===Ls.tok&&c.currentTime<t0+4.6)await sleep(100);
-    clearInterval(Ls.timer);if(tok!==Ls.tok)return {cancelled:true};
+    clearInterval(Ls.timer);Lc.on=false;if(tok!==Ls.tok)return {cancelled:true};
     const s=segFrom(t0+0.45,t0+4.6),r=analyzeShape(s.x,Cap.sr,nm);
     items.push(r.heard?{chord:nm,ok:r.ok,heard:r.top,note:r.note,score:+r.score.toFixed(2),weak:r.weak.map(i=>STRN[i])}:{chord:nm,ok:false,noStrum:true,weak:[]});
     show('<div class="row">'+items.map(it=>`<div class="chord" style="width:104px"><b>${esc(it.chord)}</b><div class="${it.ok?'ok-text':'err-text'}">${it.noStrum?'not heard':it.ok?'✓':'✗ heard '+esc(it.heard)}</div></div>`).join('')+'</div>');}
@@ -4538,6 +4765,11 @@ function buildFeedback(n){
     if(e.k==='shape')e.items.forEach(it=>{if(it.noStrum){work.push(`I did not hear ${it.chord}. Strum it once and let it ring.`);return;}
       if(it.ok){good.push(`${it.chord} rang clearly${it.note?' ('+it.note+')':''}.`);if(it.weak.length)work.push(`${it.chord}: the ${it.weak.join(' and ')} string${it.weak.length>1?'s':''} may be muted or weak (an estimate). Pick each string alone to check.`);}
       else work.push(`${it.chord} sounded like ${it.heard}. Check each finger, then pick the strings one at a time to find the muted or wrong note${it.weak.length?' (the '+it.weak.join(' and ')+' string may be weak)':''}.`);});});
+  const ts=tuningStatus(),checks=(r.listen||[]).length>0;
+  if(checks){if(ts.known&&!ts.stale&&ts.bad.length)work.push(`When you tuned ${Math.round(ts.ageMin)} min ago, ${ts.bad.map(b=>b.name+' was '+Math.abs(b.c)+' cents '+(b.c<0?'flat':'sharp')).join(', ')}. Retune before the next session: an out-of-tune guitar skews both your ear and the app's chord checks.`);
+    else if(!ts.known)next.push('Run the Tune tab before you practise, so the feedback is based on a guitar that is in tune.');
+    else if(ts.stale)next.push('Check your tuning again before the next session (last checked a while ago).');
+    else if(!ts.notHeard)good.push('Your guitar was in tune when you last checked.');}
   return {good:uniq(good),work:uniq(work),next:uniq(next)};}
 function feedbackHTML(n){
   const r=rec(n);if(!(r.listen||[]).length)return '';const f=buildFeedback(n),ul=a=>`<ul class="plain">${a.map(x=>`<li>• ${esc(x)}</li>`).join('')}</ul>`;
@@ -4552,25 +4784,27 @@ function todayCheckHTML(i,n){
   else if(t==='Learn'){const nm=(wk.new&&wk.new.length?wk.new:known).slice(0,3);body=nm.length?`<p class="small muted">The app listens to each new chord (${nm.map(esc).join(', ')}) and tells you if it sounds right and whether a string seems muted. About ${nm.length*8} seconds.</p><button class="btn" data-td="shape">Check my chord shape${nm.length>1?'s':''}</button>`:'<p class="small muted">No chord to check today.</p>';}
   else if(t==='Switch'){if(pairPool.length<2)body='<p class="small muted">No chord pair to test this week.</p>';else body=`<p class="small muted">Change back and forth between two chords for 30 seconds. The app counts your clean changes (goal this week: ${goalFor(wk)} a minute).</p><div class="row"><select id="tdA">${pairPool.map((c,k)=>`<option ${k===0?'selected':''}>${esc(c)}</option>`).join('')}</select><span>↔</span><select id="tdB">${pairPool.map((c,k)=>`<option ${k===1?'selected':''}>${esc(c)}</option>`).join('')}</select><button class="btn" data-td="changes">Start the change test</button></div>`;}
   else{const pid=(t==='Pick'?(wk.k[0]||wk.s[0]):(wk.s[0]||wk.k[0]))||'S3';
-    body=`<p class="small muted">One bar of count-in, then play the pattern while the app compares each strum with the click${prog.length?' and checks the chords':''}.</p><div class="metagrid"><div class="field"><label>Tempo (BPM)</label><input type="number" id="tdBpm" min="40" max="160" value="${i.bpm}"></div><div class="field"><label>Pattern</label><select id="tdPat">${Object.keys(PLAN.strum).concat(Object.keys(PLAN.pick)).map(k=>`<option value="${k}" ${k===pid?'selected':''}>${k}</option>`).join('')}</select></div><div class="field"><label>Bars</label><select id="tdBars"><option>4</option><option>8</option></select></div></div><div class="field"><label>Chords, one per bar</label><input type="text" id="tdProg" value="${esc(prog.join(' '))}"></div><button class="btn" data-td="rhythm">Check my rhythm</button>`;}
-  h+=body+meter+'<div id="tdStatus" class="small muted" style="min-height:20px"></div><div id="tdOut"></div>';
+    body=`<p class="small muted">One bar of count-in, then play the pattern while the app compares each strum with the click${prog.length?' and checks the chords':''}.</p><div class="metagrid"><div class="field"><label>Tempo (BPM)</label><input type="number" id="tdBpm" min="40" max="160" value="${i.bpm}"></div><div class="field"><label>Pattern</label><select id="tdPat">${Object.keys(PLAN.strum).concat(Object.keys(PLAN.pick)).map(k=>`<option value="${k}" ${k===pid?'selected':''}>${k}</option>`).join('')}</select></div><div class="field"><label>Bars</label><select id="tdBars"><option>4</option><option>8</option><option>16</option></select></div></div><div class="field"><label>Chords, one per bar</label><input type="text" id="tdProg" value="${esc(prog.join(' '))}"></div><button class="btn" data-td="rhythm">Check my rhythm</button><p class="small muted" style="margin-top:6px">You get live feedback on every strum while you play, and a full summary after the bars.</p>`;}
+  const keep=(Ls.out&&Ls.out.n===n)?Ls.out.html:((lastLoad('today-'+n)||{}).html||'');
+  h+=tuningPillHTML()+body+meter+'<div id="tdLive"></div><div id="tdStatus" class="small muted" style="min-height:20px"></div><div id="tdOut">'+keep+'</div>';
   h+=`<div id="tdFb">${feedbackHTML(n)}</div></div>`;return h;}
 async function todayRun(kind){
   if(Ls.running){listenStop();render();return;}
   const n=curDay(),i=dayInfo(n);listenStop();Ls.cancel=false;Ls.where='today';Ls.running=true;Ls.mode='today';const tok=Ls.tok;
-  const say=s=>{const e=$('#tdStatus');if(e)e.textContent=s;},show=h=>{const e=$('#tdOut');if(e)e.innerHTML=h;},setBtn=txt=>{const b=$('[data-td="'+kind+'"]');if(b)b.textContent=txt;};
+  const say=s=>{const e=$('#tdStatus');if(e)e.textContent=s;},show=h=>{Ls.out={n,html:h};const e=$('#tdOut');if(e)e.innerHTML=h;},setBtn=txt=>{const b=$('[data-td="'+kind+'"]');if(b)b.textContent=txt;};
   const label={rhythm:'Check my rhythm',changes:'Start the change test',shape:'Check my chord shape'+(((i.wk.new||[]).length>1)?'s':'')}[kind];
-  setBtn('Cancel');show('');let R=null,entry=null;
+  setBtn('Cancel');show('');lastSave('today-'+n,'');let R=null,entry=null;
   try{
     if(kind==='rhythm'){const cfg={bpm:Math.max(40,Math.min(160,+$('#tdBpm').value||i.bpm)),pid:$('#tdPat').value,bars:+$('#tdBars').value||4,prog:($('#tdProg').value||'').split(/[\s,–-]+/).filter(c=>PLAN.chords[c])};
-      R=await rhythmCore(cfg,say);if(R.res){entry=entryFromRhythm(R);show(rhythmResultHTML(R.res.r,R.res.chords));}}
+      cfg.liveHost='#tdLive';R=await rhythmCore(cfg,say);if(R.res){entry=entryFromRhythm(R);show(rhythmResultHTML(R.res.r,R.res.chords));}}
     else if(kind==='changes'){const A=$('#tdA').value,B=$('#tdB').value;if(A===B){say('Pick two different chords.');R={cancelled:true};}else{R=await changesRun(A,B,say);if(R.entry){entry=R.entry;show(`<p><b>${entry.changes}</b> clean changes in ${Math.round(entry.dur)} s (${entry.perMin} a minute). ${entry.labeled} of ${entry.strums} strums sounded like ${esc(A)} or ${esc(B)}.</p>`);}}}
     else if(kind==='shape'){const nm=((i.wk.new||[]).length?i.wk.new:uniq([...(i.wk.new||[]),...(i.wk.rev||[])])).slice(0,3);R=await shapeRun(nm,say,show);if(R.entry)entry=R.entry;}
   }catch(e){R={error:'Something went wrong: '+(e&&e.message||e)};}
   if(tok!==Ls.tok||(R&&R.cancelled))return;
+  {const h=$('#tdLive');if(h)h.innerHTML='';}Lv.on=false;Lc.on=false;
   Ls.running=false;capStop();Met.stop();Met.hi=false;setBtn(label);
   if(R&&R.error){show(`<p class="err-text">${esc(R.error)}</p>`);say('');return;}
-  if(entry){saveEntry(n,entry);say('Saved to today\'s feedback.');const fb=$('#tdFb');if(fb)fb.innerHTML=feedbackHTML(n);}
+  if(entry){saveEntry(n,entry);lastSave('today-'+n,(Ls.out&&Ls.out.html)||'');say('Saved to today\'s feedback.');const fb=$('#tdFb');if(fb)fb.innerHTML=feedbackHTML(n);}
 }
 function historyCardHTML(){
   const rows=[];Object.keys(state.days).forEach(k=>{const r=state.days[k];(r.listen||[]).forEach(e=>rows.push({n:+k,e}));});
@@ -4580,15 +4814,15 @@ function historyCardHTML(){
 function listenView(){
   const d=listenDefaults();
   let h=`<div class="card"><h2>Listen: let the app hear you play</h2><p class="small muted">Your phone's microphone is analysed <b>on this device</b> while you play. Nothing is recorded to a file or uploaded. For best results, use <b>headphones</b> for the metronome (so the click is not picked up), put the phone 30 to 60 cm from the guitar, and play in a quiet room. It is a practice aid, not a judge: noisy rooms, a very out-of-tune guitar or chords that share many notes can fool it.</p>
-   <div class="row" style="align-items:center;gap:10px"><div style="flex:1;height:10px;background:var(--surface2);border-radius:5px;overflow:hidden"><div id="lvlBar" style="height:100%;width:0;background:var(--green)"></div></div><span id="lvlTxt" class="small muted">Microphone off</span></div></div>`;
+   <div class="row" style="align-items:center;gap:10px"><div style="flex:1;height:10px;background:var(--surface2);border-radius:5px;overflow:hidden"><div id="lvlBar" style="height:100%;width:0;background:var(--green)"></div></div><span id="lvlTxt" class="small muted">Microphone off</span></div>${tuningPillHTML()}</div>`;
   h+=`<div class="card"><h2>1. Which chord am I playing?</h2><div class="row"><label class="small muted">Choose from <select id="lsSet"><option value="today">Today's chords + basic open chords</option><option value="all">All ${Object.keys(PLAN.chords).length} chords (less accurate)</option>${state.songOpen&&(state.sheets[state.songOpen]||{}).text?'<option value="song">Chords of the open song sheet</option>':''}</select></label></div>
    <div class="row" style="margin:10px 0"><button class="btn" data-go="ls-chord">Start listening</button></div><div id="lsOut" style="min-height:70px"><p class="muted">Press Start, strum a chord and let it ring.</p></div></div>`;
-  h+=`<div class="card"><h2>2. Rhythm and chord check</h2><p class="small muted">The metronome gives one bar of count-in, then you play the pattern for the chosen number of bars. The app compares every strum with where it should land.</p>
+  h+=`<div class="card"><h2>2. Rhythm and chord check</h2><p class="small muted">The metronome gives one bar of count-in, then you play the pattern for the chosen number of bars. While you play, each strum is marked on screen straight away (approximate); after the last bar you get the full summary.</p>
    <div class="metagrid"><div class="field"><label>Tempo (BPM)</label><input type="number" id="rhBpm" min="40" max="160" value="${d.bpm}"></div>
    <div class="field"><label>Pattern</label><select id="rhPat"><optgroup label="Strumming">${Object.keys(PLAN.strum).map(k=>`<option value="${k}" ${d.pat===k?'selected':''}>${k}: ${esc(PLAN.strum[k].name)}</option>`).join('')}</optgroup><optgroup label="Picking">${Object.keys(PLAN.pick).map(k=>`<option value="${k}" ${d.pat===k?'selected':''}>${k}: ${esc(PLAN.pick[k].name)}</option>`).join('')}</optgroup></select></div>
-   <div class="field"><label>Bars to play</label><select id="rhBars"><option>4</option><option>8</option></select></div></div>
+   <div class="field"><label>Bars to play</label><select id="rhBars"><option>4</option><option>8</option><option>16</option></select></div></div>
    <div class="field"><label>Chords, one per bar (leave empty to check rhythm only)</label><input type="text" id="rhProg" value="${esc(d.prog)}" placeholder="e.g. Em Am D"></div>
-   <div class="row"><button class="btn" data-go="ls-rhythm">Start the check</button><span id="rhStatus" class="small muted"></span></div><div id="rhOut" style="margin-top:12px"></div></div>`;
+   <div class="row"><button class="btn" data-go="ls-rhythm">Start the check</button><span id="rhStatus" class="small muted"></span></div><div id="rhLive"></div><div id="rhOut" style="margin-top:12px">${Ls.rhHtml||(lastLoad('listen')||{}).html||''}</div></div>`;
   return h;}
 
 /* ---------- events ---------- */
@@ -4602,6 +4836,8 @@ document.addEventListener('click',e=>{
   const to=e.target.closest('[data-tone]');if(to){tone(STR_FREQ[+to.dataset.tone]);return;}
   const cf=e.target.closest('[data-cf]');if(cf){chordFilter=cf.dataset.cf;render();return;}
   const sf=e.target.closest('[data-sf]');if(sf){songFilter=sf.dataset.sf;render();return;}
+  const tl=e.target.closest('[data-tn-lock]');if(tl){const v=+tl.dataset.tnLock;Tn.lock=v<0?null:v;Tn.hist=[];render();return;}
+  const tr=e.target.closest('[data-tn-ref]');if(tr){tone(TUNINGS[Tn.tuning].f[+tr.dataset.tnRef]);return;}
   const td=e.target.closest('[data-td]');if(td){todayRun(td.dataset.td);return;}
   const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
 });
@@ -4613,6 +4849,7 @@ document.addEventListener('change',e=>{
   if(t.id==='logRating'){rec(n).rating=t.value;touch(n);save();return;}
   if(t.id==='bpmRange'){Met.bpm=+t.value;$('#bpmLbl').textContent=Met.bpm;return;}
   if(t.id==='beats'){Met.beats=+t.value;if(Met.on)Met.start();render();return;}
+  if(t.id==='tnTuning'){Tn.tuning=t.value;try{localStorage.setItem('guitar_tuningsel_v1',Tn.tuning);}catch(e){}Tn.hist=[];Tn.lock=null;render();return;}
   if(t.id==='minutesSel'){state.minutes=+t.value;setMinutes(state.minutes);tmReset();save();render();return;}
   if(t.id==='startDate'&&t.value){state.start=t.value;state.startU=Date.now();save();toast('Start date updated');return;}
   if(t.matches('[data-song]')){state.songs[t.dataset.song]={s:t.value,u:Date.now()};save();return;}
@@ -4622,9 +4859,11 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='sheetText'){const sh=sheetOf(state.songOpen);sh.text=t.value;sh.u=Date.now();save();return;}if(t.id==='autoSpeed'){Auto.speed=+t.value;return;}if(t.id==='logNotes'){const n=curDay();rec(n).notes=t.value;touch(n);save();}if(t.id==='bpmRange'){Met.bpm=+t.value;const l=$('#bpmLbl');if(l)l.textContent=Met.bpm;}});
 async function go(a){
   const n=curDay();
-  if(a==='ls-chord')await listenToggleChord();
+  if(a==='tn-start')await tunerToggle();
+  else if(a==='tn-check')await tuneCheckRun();
+  else if(a==='ls-chord')await listenToggleChord();
   else if(a==='ls-rhythm')await listenRunRhythm();
-  else if(a==='ls-note'){const n=curDay(),L=Ls.res&&Ls.res.res.r;if(L&&L.ok){const rr=rec(n);rr.notes=((rr.notes||'')+`\nListen check ${Ls.res.pid} at ${Ls.res.bpm} BPM: tempo ${L.tempo.toFixed(1)}, steadiness ±${Math.round(L.sigma*1000)} ms, strums ${L.hits}/${L.expected}.`).trim();touch(n);save();toast('Added to today\'s notes');}}
+  else if(a==='ls-note'){const n=curDay(),L=Ls.res&&Ls.res.res.r,line=(L&&L.ok)?`Listen check ${Ls.res.pid} at ${Ls.res.bpm} BPM: tempo ${L.tempo.toFixed(1)}, steadiness ±${Math.round(L.sigma*1000)} ms, strums ${L.hits}/${L.expected}.`:((lastLoad('listen')||{}).note||'');if(line){const rr=rec(n);if((rr.notes||'').includes(line)){toast('Already in your notes');}else{rr.notes=((rr.notes||'')+'\n'+line).trim();touch(n);save();toast('Added to today\'s notes');}}else toast('Run the check again to add it.');}
   else if(a==='off-check'){await fillOffline();toast('Checked');}
   else if(a==='off-reset'){if(confirm('Clear the offline copy and reload? You must be online. Your progress is not affected.'))resetOffline();}
   else if(a==='tm'){Tm.running?tmPause():(Tm.left===0?(tmReset(),tmStart()):tmStart());}
